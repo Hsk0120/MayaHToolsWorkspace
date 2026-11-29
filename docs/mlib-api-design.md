@@ -77,6 +77,7 @@ BはカメラのsetView/copyViewFrom/setCenterOfInterestPointをfast=True専用�
 mlib版OBBは提供しない。旧import・互換別名・旧保存形式readerは残さない。
 通常JSON文字列は標準`json`、標準UIは利用側のcmds/melで扱う(表示色は下記の2026-11-10の指定で専用メソッドへ戻した)。
 型付きJSON・Snapshotは2026-11-11の指定で、旧形式と互換の無い新しい`mlib.json`として戻した(下記「JSON保存・復元」)。
+Snapshot(基底と5種)は2026-11-29の指定でmlibから再び取り出した(「Snapshotをmlibから取り出す(2026-11-29)」)。
 `mlib.cmds`とルート関数は`getNode/getPlug/createNode/ls/delete/duplicate/select`に限定する。
 複数形・reload・拡張自動探索・数学所有権・単位・通常Undo/fastと、保持APIの引数/返却は維持する。
 Mesh.reorderVerticesと小さな便利メソッドは残す。
@@ -94,14 +95,14 @@ Clamp/Condition/MultiplyDivide/PlusMinusAverage/RemapValue/Reverse/SetRange/Unit
 
 - 置き場所は`mlib/json`。下の層は`codec`(数学型を`{"type": ..., "value": [...]}`で書く。EulerRotateは度と回転順の名前)、
   `file`(`{"header", "data"}`のファイル。ヘッダーは形式名・版・mlib/Mayaの版・単位(cm・度・保存時UIのフレームとfps))、
-  `NodeRef`・`PlugRef`・`ComponentRef`(名前・完全パス・型で記録)、`NameMapping`。中の層は`Snapshot`基底と`ValidationReport`。
+  `NodeRef`・`PlugRef`(名前・完全パス・型で記録)、`NameMapping`、適用の結果の`ValidationReport`(2026-11-29に`Snapshot`基底を外した)。
 - 形式名・版が期待と違うファイルは`ValueError`で読まない。版の変換は持たない。書き出しは一時ファイル経由で、失敗しても既存のファイルを壊さない。
 - 名前の対応付けは`nameMap`(名前空間を除いた名前で引き、該当すれば最優先)→`replace`(順に文字列置換)→`namespaceMap`の順に当てる。
   見つからないノードは飛ばし、最後にまとめて警告する(常に部分適用)。型が違うノード・1つに絞れない名前は対応させない。
 - 1つのノードが持つデータはノードクラスに直接書く(`SkinCluster.exportWeights`・`Transform.exportCurveShapes`・
   `BlendShape.exportTargets`と、それぞれの`get…Data`・`set…Data`・`import…`)。名前は中身が分かる名前にし、`exportData`のような汎用名にしない。
   json側に中間の内部クラスは置かず、nodesからはメソッド内で`mlib.json`をimportする(循環参照の回避)。
-- 複数ノードのデータは`mlib.json`の`PoseSnapshot`・`AnimationSnapshot`・`AttributesSnapshot`・`DrivenKeysSnapshot`・
+- (2026-11-29に取り出した。以下は取り出す前の決まり)複数ノードのデータは`mlib.json`の`PoseSnapshot`・`AnimationSnapshot`・`AttributesSnapshot`・`DrivenKeysSnapshot`・
   `SelectionSnapshot`で、`capture`→`save`/`load`→`validate`/`apply`の流れにする。各種類は`apply`の引数を明示して書き、
   本体は基底の`_run_apply`(検査→errorsがあれば何も変えずにValueError→1回のUndoで適用・失敗時は巻き戻し→警告)に渡す。
 - 時間は保存時のフレームで書き、読み込み時に`timing="frame"`(既定。フレーム番号を保つ)か`"second"`(秒を保つ)を選ぶ。
@@ -1580,3 +1581,28 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
 - **テストの順番で見つかったこと**: `mirrorTarget` のシンメトリの件は、単独のテストでは出ず、integration の Undo のテストの後に走る選択のテストだけが失敗して分かった。
   コールバックの登録の ID のように呼ぶたびに変わる戻り値は、呼び方の段の比較から理由つきで外す(`skipCalling`)。
 
+## Snapshotをmlibから取り出す(2026-11-29)
+
+2026-11-29のユーザー指定。Studio Library 相当のツール(AnimStash)の検討の中で、次の考えが示された。
+
+- mlibは、ノード・Plug・コンポーネントなどMayaのオブジェクトの便利なメソッド集であるべきで、Mayaのオブジェクトから離れすぎる実装は入れない。
+- インハウスのツールどうし(AnimBar・AnimStash等)は依存させない。それぞれmlibには依存してよい。
+- 「Snapshot」はMayaの公式の概念に無く(Mayaの `snapshot` ノードはアニメーションの形を時間ごとに複製する別の機能で、名前だけ重なる)、mlibの考えから外れすぎる。
+
+行ったこと:
+
+- mlibから外したもの: `mlib/json` の `snapshot.py`(`Snapshot`基底)・`poseSnapshot.py`・`animationSnapshot.py`・`attributesSnapshot.py`・
+  `drivenKeysSnapshot.py`・`selectionSnapshot.py`・`_animCurveData.py` と、その型スタブ・テスト(`inMaya/unit/json/test_*Snapshot*.py`・`test_snapshot*.py`)。
+  互換の入口は残さない。
+- mlibに残したもの: ノードのメソッド(`SkinCluster.exportWeights`/`importWeights`・`BlendShape.exportTargets`/`importTargets`・`Transform.exportCurveShapes`・
+  `bindSkin` など)が使う部品。`codec`・`file`(`Header`)・`NodeRef`・`PlugRef`・`NameMapping`・`ValidationReport`。
+  `ValidationReport` は `json/validationReport.py` へ移した(公開名 `mlib.json.ValidationReport` は同じ)。
+- `ComponentRef`、`Header._convert_time`、`file._require_timing` は、外したSnapshotだけが使っていたので、同じ日に削除した(mlibの中に使う所が無いため。写しはローカルの`docs/research/anim-stash/removed-from-mlib/`)。
+- AnimBarが使っていた `PoseSnapshot`・`AnimationSnapshot` は、AnimBarの `animBar/core/snapshot/`(`base.py`・`pose.py`・`animation.py`・`curveData.py`)へ移した。
+  mlibの公開APIだけで書き直し(`NodeRef`・`PlugRef`・`NameMapping`・`undoTransaction`・`getName(full=True)`)、メッセージは英語、`fast` は使っていなかったので外した。
+  ファイルの形式名(`mlib.pose`・`mlib.animation`)と中身は変えていないので、以前に保存したファイルを読める。Undoのチャンク名は `animBar<クラス名>Apply`。
+  テストも移した(`animBar/__tests__/test_snapshot_*.py`)。
+- `AttributesSnapshot`・`DrivenKeysSnapshot`・`SelectionSnapshot` は、使っているツールが無かったので移す先が無い。
+  外す前のコードとテストの写しをローカルの `docs/research/anim-stash/removed-from-mlib/` に置いた(Gitの履歴からも取り出せる)。AnimStashで要るものはそこから持っていく。
+- 経緯: Snapshot系は2026-10-23の縮小で一度削除し、2026-11-11の指定で新しい設計で戻し、今回また取り出した。次に同じ話が出たら、
+  「Mayaのオブジェクトから離れた保存・復元はツールが持つ」というこの決まりを先に確かめる。

@@ -1,5 +1,9 @@
 # mlib.json 設計書
 
+> **2026-11-29**: ユーザー指定により、6章・7章の Snapshot(基底と5種)は mlib から取り出した(mlib の考えから外れすぎるため)。
+> `mlib/json` に残るのは file・codec・reference の層と `ValidationReport`(`validationReport.py`)だけ。Pose・Animation は AnimBar の `animBar/core/snapshot/` へ移した。
+> 経緯は `docs/mlib-api-design.md` の「Snapshotをmlibから取り出す(2026-11-29)」。以下の本文は、取り出す前の設計の記録として残す。
+
 2026-11-11 にユーザーと質問形式で決めた内容をまとめた設計書(mlib 11.1.0 で実装。実装で決めたことは11章)。実装後は要点を
 `docs/mlib-api-design.md` とSphinx(`_docs`)へ移し、この文書は実装と合わせて更新するか削除する。
 

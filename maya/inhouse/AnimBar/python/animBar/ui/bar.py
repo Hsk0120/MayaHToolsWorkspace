@@ -12,10 +12,10 @@ import maya.OpenMayaUI as omui
 import mlib
 from mlib.common import ScriptJob, Selection, Time
 from mlib.decorator import undoChunk
-from mlib.json import AnimationSnapshot, PoseSnapshot
 
 from ..core import (animCopy, counterMotion, crashRecovery, keyPresets, keys, keyTransform, mirror, motionPath, poseClip, rigChannels, selectSets, spaceTools, tangents,
                     timeDriver, timeline, timing, tween, viewTools)
+from ..core.snapshot import AnimationSnapshot, PoseSnapshot
 from . import icons, preferences
 from .qt import QtCore, QtGui, QtWidgets, wrapInstance
 

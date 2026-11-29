@@ -4,7 +4,9 @@ import json
 
 import maya.cmds as cmds
 from mlib.decorator import undoChunk, undoTransaction
-from mlib.json import NodeRef, PoseSnapshot
+from mlib.json import NodeRef
+
+from .snapshot import PoseSnapshot
 
 _ATTRIBUTE = "animBarPoseSnapshotV1"
 _WEIGHT = "animBarPoseWeight"
