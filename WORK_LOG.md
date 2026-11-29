@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Claude Code (2026-11-29): ユーザー指定で、mlib に文章の書き方と関数の並びの検査・自動修正を足した(_tools/check_mlib_text.py。check_mlib_layout.py の L100〜L106、format_mlib.bat は --check なしで直す)。docstring・コメントの日本語と英数字・括弧の間の空白(約1500行)、cmds の短縮フラグ5か所、モジュール直下の非公開の関数の位置(162個)を直し、テストのクラス名を …Test に揃えた。TRY004・A001 などは見送り(理由は docs/mlib-api-design.md)。
+
 - Claude Code (2026-11-29): ユーザー指定で Snapshot(基底と5種・_animCurveData)を mlib から取り出した。ValidationReport は json/validationReport.py へ。Pose・Animation は AnimBar の animBar/core/snapshot/ へ移し(mlib の公開APIだけ・英語のメッセージ・fastなし)、テストも移した。Attributes・DrivenKeys・Selection は移す先が無く、写しを docs/research/anim-stash/removed-from-mlib/ に置いた。format_mlib [OK]、noMaya 213、mlib Maya 2022/2027 全件、run_rig_packages all 993、AnimBar 115(2022/2027)、Sphinx 成功。同じ日に、使う所が無くなった ComponentRef・Header._convert_time・file._require_timing も削除した。mlib の Publish documentation が11-26から失敗していた原因(AutoAPI がファイルを読む順で、非公開の基底 _ControlPointShape から受け継ぐ mirror 等が載らない)は、_docs/source/conf.py で mlib の親フォルダーを検索先の最後へ足して直した(読む順を逆にしたビルドで再現と修正を確認)。
 
 - Claude Code (2026-11-29): mlrig 夜間。`mlrig/setups/beltDrive.py` の BeltDrive(ベルト伝動)を追加した。駆動プーリーの回転 rotation から、2つのプーリーとベルトの上下の直線部(2円の共通接線)のワールド行列、直線部の長さ・接点の角度・巻き付け角・ベルトの長さ・回転の比・送り量を出力する。平行掛けと十字掛けを crossed で切り替え(k = r1 ∓ r2 の同じ式)、共通接線が引けない近さは端で止めて excess へ出す。標準ノードのみ。テスト9件(`test_beltDrive.py`)、文書(`docs/belt_drive.rst`)、サンプル、検証デモ(`tools/demo_belt_drive.py`)。Maya 2027 の隔離mayapy: standard 79件OK、setups 846件OK、Sphinx -W 成功。検証動画480フレーム合格。コミット・プッシュ(このコミット)。
