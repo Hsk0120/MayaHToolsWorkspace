@@ -118,6 +118,7 @@ C++・Bifrostは明示選択する比較検証用バックエンドです。
    scissor_lift
    umbrella
    belt_drive
+   macpherson_strut
    chain_net
    cable_sag
    leaf_joints

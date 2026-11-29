@@ -75,6 +75,7 @@ class SetupSamples:
         ("scissorLift", "ScissorLift - three-stage scissor lift"),
         ("umbrella", "Umbrella - eight ribs opened by the runner"),
         ("beltDrive", "BeltDrive - two pulleys and a belt"),
+        ("macPhersonStrut", "MacPhersonStrut - lower arm, strut and knuckle"),
         ("cableSag", "CableSag - hanging cable between two posts"),
         ("rotationMinimizingFrames", "RotationMinimizingFrames - points"),
         ("rotationMinimizingFramesCurve", "RotationMinimizingFrames - curve"),
@@ -647,6 +648,23 @@ class SetupSamples:
         span = BeltDrive.evaluate(6.0, 2.0, 1.0)[3]
         for role in ("upperSpan", "lowerSpan"):
             _output("{}_{}Out".format(name, role), root, "{}.{}Matrix".format(owner, role), ((span, 0.0, 0.0),))
+        return setup, setup.container
+
+    @classmethod
+    def _macPhersonStrut(cls, name, root):
+        """ロワアーム(緑、先の子jointがボールジョイント)・ナックル(緑、先の子jointが車輪の中心)・ストラット(緑、先の子jointが
+        アームが水平のときのボールジョイント)。containerの ``travel`` (車輪の上下動)を変えると、アームが支点のまわりに回り、
+        ストラットが上の取り付け点からボールジョイントを向いて伸び縮みし、ナックルがストラットと同じだけ傾く(``camber``)。
+        ``bump`` ・ ``droop`` の外は端で止まり ``excess`` に超えた量が出る。"""
+        from .setups import MacPhersonStrut
+
+        base = _transform(name + "_base", root, translate=(0, 6, 0))
+        setup = MacPhersonStrut.create(base, armLength=4.0, topX=3.0, topY=6.0, bump=1.5, droop=1.5, name=name)
+        owner = str(setup.container)
+        _output(name + "_armOut", root, owner + ".armMatrix", ((4.0, 0.0, 0.0),))
+        _output(name + "_knuckleOut", root, owner + ".knuckleMatrix", ((1.5, 1.0, 0.0),))
+        length = MacPhersonStrut.evaluate(0.0, 4.0, 3.0, 6.0, 1.5, 1.5)[4]
+        _output(name + "_strutOut", root, owner + ".strutMatrix", ((0.0, -length, 0.0),))
         return setup, setup.container
 
     @classmethod

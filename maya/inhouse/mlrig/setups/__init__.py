@@ -80,6 +80,7 @@ from .rotationMinimizingFrames import RotationMinimizingFrames
 from .scissorLift import ScissorLift
 from .umbrella import Umbrella
 from .beltDrive import BeltDrive
+from .macPhersonStrut import MacPhersonStrut
 from .comboWeight import ComboWeight
 from .rootDirectionLimit import RootDirectionLimit
 from .softIK import SoftIK
@@ -186,6 +187,7 @@ __all__ = [
     "ScissorLift",
     "Umbrella",
     "BeltDrive",
+    "MacPhersonStrut",
     "ComboWeight",
     "RootDirectionLimit",
     "SoftIK",

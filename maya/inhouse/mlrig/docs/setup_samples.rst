@@ -116,6 +116,9 @@
    * - BeltDrive - two pulleys and a belt
      - container
      - containerの ``rotation`` で駆動プーリー(緑、半径2)を回すと、従動プーリー(緑、半径1)が2倍の速さで同じ向きに回る。 ``distance`` ・半径を変えるとベルトの上下の直線部(緑)が両方の円に接したまま動き、 ``crossed`` で十字掛け(逆回り)になる。 ``distance`` が近すぎると端で止まり ``excess`` に足りない量が出る。
+   * - MacPhersonStrut - lower arm, strut and knuckle
+     - container
+     - containerの ``travel`` (車輪の上下動)を変えると、ロワアーム(緑)が支点のまわりに回り、ストラット(緑)が上の取り付け点からボールジョイントを向いて伸び縮みし、ナックル(緑)がストラットと同じだけ傾く( ``camber`` )。 ``bump`` ・ ``droop`` (既定1.5)の外は端で止まり ``excess`` に超えた量が出る。
    * - CableSag - hanging cable between two posts
      - 右の留め具のlocator
      - ``translateX`` で左へ近づけるほど、2本の柱の間のケーブルの9点(緑)が深く垂れ、containerの ``length`` (既定9.6)以上離すと一直線に張る。
