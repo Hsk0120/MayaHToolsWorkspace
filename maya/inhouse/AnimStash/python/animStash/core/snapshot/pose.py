@@ -88,7 +88,7 @@ class PoseSnapshot(Snapshot):
             TypeError: weightが数値でない場合、またはkeyがboolでない場合。
             ValueError: weightが有限な値でない場合。
         """
-        return self._run_apply({"nameMap": nameMap, "replace": replace, "namespaceMap": namespaceMap}, _apply_options(weight, key))
+        return self._run_apply({"nameMap": nameMap, "replacements": replace, "namespaceMap": namespaceMap}, _apply_options(weight, key))
 
     def blend(self, *, nameMap=None, replace=None, namespaceMap=None):
         """割合を変えながら何度も書くための :class:`PoseBlend` を返す(スライダーでの試し用)。
@@ -102,7 +102,7 @@ class PoseSnapshot(Snapshot):
             PoseBlend: 今の値を覚えた、書き込みの用意。
         """
         report = Report()
-        plan = self._plan(NameMapping(nameMap=nameMap, replace=replace, namespaceMap=namespaceMap), report)
+        plan = self._plan(NameMapping(nameMap=nameMap, replacements=replace, namespaceMap=namespaceMap), report)
         return PoseBlend(plan, report)
 
     def restricted(self, nodes, *, nameMap=None, replace=None, namespaceMap=None):
@@ -117,7 +117,7 @@ class PoseSnapshot(Snapshot):
         Returns:
             PoseSnapshot: 絞り込んだ新しいインスタンス。
         """
-        mapping = NameMapping(nameMap=nameMap, replace=replace, namespaceMap=namespaceMap)
+        mapping = NameMapping(nameMap=nameMap, replacements=replace, namespaceMap=namespaceMap)
         allowed = {node.getName(full=True) for node in requireNodes(nodes)}
         entries = []
         for entry in self._data["nodes"]:

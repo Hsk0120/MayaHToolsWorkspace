@@ -47,7 +47,7 @@ def create(mesh, influence, uvSet, regions):
         if len(set(indices)) != len(indices) or used.intersection(indices):
             raise ValueError("領域間または領域内で頂点が重複しています")
         used.update(indices)
-        weights = skin.getWeights([influence], vertices=indices)
+        weights = skin.getWeights([influence], components=indices)
         members = [(i, w) for i, w in zip(indices, weights) if w > 0]
         if not members:
             raise ValueError("領域に指定インフルエンスのウェイトがありません")

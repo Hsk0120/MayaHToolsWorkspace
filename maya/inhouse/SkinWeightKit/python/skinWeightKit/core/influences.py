@@ -121,7 +121,7 @@ def listInfluences(target):
     influences = target.skin.getInfluences()
     values = [None] * len(influences)
     if target.vertices:
-        flat = target.skin.getWeights(influences, vertices=target.vertices)
+        flat = target.skin.getWeights(influences, components=target.vertices)
         width = len(influences)
         count = len(target.vertices)
         values = [sum(flat[row * width + column] for row in range(count)) / count for column in range(width)]
@@ -163,7 +163,7 @@ def verticesInRange(target, influence, minimum, maximum):
         raise ValueError("The minimum must not be greater than the maximum")
     skin = target.requireSkin()
     vertices = target.editVertices()
-    values = skin.getWeights([find(skin, influence)], vertices=vertices)
+    values = skin.getWeights([find(skin, influence)], components=vertices)
     return [vertex for vertex, value in zip(vertices, values) if minimum - 1e-9 <= value <= maximum + 1e-9]
 
 
@@ -246,7 +246,7 @@ def removeJoints(joints):
         raise ValueError("Select the joints to remove from the skin")
     skins = []
     for joint in joints:
-        for skin in joint.getSkinClusters(influence=True):
+        for skin in joint.getSkinClusters(asInfluence=True):
             if skin not in skins:
                 skins.append(skin)
     removed = []

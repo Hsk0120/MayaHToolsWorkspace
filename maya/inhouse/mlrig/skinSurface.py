@@ -68,7 +68,7 @@ def sample(mesh, locator, face=None):
         raise ValueError("評価できる三角形がありません")
     _, face, vertices, factors = best
     influences = list(skin.getInfluences())
-    weights = skin.getWeights(influences, vertices=vertices, rows=True, geometryIndex=skin.getGeometryIndices(shape))
+    weights = skin.getWeights(influences, components=vertices, rows=True, geometryIndex=skin.getGeometryIndices(shape))
     return face, {joint.getName(full=True): sum(row[i] * w for row, w in zip(weights, factors))
                   for i, joint in enumerate(influences)}
 

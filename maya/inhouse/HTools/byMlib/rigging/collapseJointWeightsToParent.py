@@ -30,7 +30,7 @@ def _find_skinclusters_using_influence(inf):
         inf: ウェイトを割り当てる、または移管するインフルエンス。
     """
     # 重複は除き、接続の順を保つ。
-    return mlib.getNode(inf).getSkinClusters(influence=True)
+    return mlib.getNode(inf).getSkinClusters(asInfluence=True)
 
 def _get_influences(sc):
     """skinCluster の influence 一覧を返します。
@@ -180,8 +180,8 @@ def _transfer_weights_child_to_parent_for_geo(sc, geo, child, parent, eps=1e-8):
         # まず parent を増やす → その後 child を 0 に
         # normalize=True で都度正規化される。厳密な “加算” を維持したい場合は
         # normalize=False にして最後に一括正規化も可だが、影響数が多いと破綻しやすい。
-        skin.setWeights({parent: new_p}, vertex=comp, normalize=True, geometryIndex=index)
-        skin.setWeights({child: 0.0}, vertex=comp, normalize=True, geometryIndex=index)
+        skin.setWeights({parent: new_p}, component=comp, normalize=True, geometryIndex=index)
+        skin.setWeights({child: 0.0}, component=comp, normalize=True, geometryIndex=index)
 
 def _remove_influence_safe(sc, inf):
     """influence を安全に削除します。

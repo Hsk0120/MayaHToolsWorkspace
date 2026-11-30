@@ -21,7 +21,7 @@ def bind(curve, handle, fraction):
         raise ValueError("長さのあるカーブとクラスターハンドルを指定してください")
     axis = cmds.upAxis(query=True, axis=True)
     up = (0, 1, 0) if axis == "y" else (0, 0, 1)
-    tangent = fn.getAtParam(fn.getParam(length=fraction * fn.getLength()), ws=True, what="tangent")
+    tangent = fn.getAtParam(fn.getParam(length=fraction * fn.getLength()), ws=True, resultType="tangent")
     if abs(tangent.normal() * Vector(*up)) > .99999:
         raise ValueError("接線がシーンの上軸と平行です")
     marker = handle + ".mlrigCurveConstraint"

@@ -790,7 +790,7 @@ def set_two_influence_weights(skin_cluster, vertices, bottom_influence, top_infl
     skin.setWeights(
         [bottom_influence, top_influence],
         [float(bottom_weight), float(top_weight)],
-        vertices=components,
+        components=components,
         normalize=normalize,
         broadcast=True,
         geometryIndex=skin.getGeometryIndices(components.shape),

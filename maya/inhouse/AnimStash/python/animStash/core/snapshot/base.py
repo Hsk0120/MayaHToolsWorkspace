@@ -191,7 +191,7 @@ class Snapshot:
         Returns:
             Report: 見つからないもの・書けないもの・適用できない問題。
         """
-        return self._run_validate({"nameMap": nameMap, "replace": replace, "namespaceMap": namespaceMap}, {})
+        return self._run_validate({"nameMap": nameMap, "replacements": replace, "namespaceMap": namespaceMap}, {})
 
     def apply(self, *, nameMap=None, replace=None, namespaceMap=None):
         """持っているデータを、名前を対応づけたシーンのノードへ適用する。
@@ -210,7 +210,7 @@ class Snapshot:
         Raises:
             ValueError: 適用できない問題がある場合。
         """
-        return self._run_apply({"nameMap": nameMap, "replace": replace, "namespaceMap": namespaceMap}, {})
+        return self._run_apply({"nameMap": nameMap, "replacements": replace, "namespaceMap": namespaceMap}, {})
 
     def _run_validate(self, mapping_args, options):
         """検査だけを行う(それぞれの種類の ``validate`` の中身)。"""

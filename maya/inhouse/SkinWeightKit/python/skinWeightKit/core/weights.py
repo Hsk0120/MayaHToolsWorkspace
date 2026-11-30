@@ -33,7 +33,7 @@ def readRows(skin, influences, vertices):
     """
     if not vertices or not influences:
         return []
-    return skin.getWeights(influences, vertices=vertices, rows=True)
+    return skin.getWeights(influences, components=vertices, rows=True)
 
 
 def writeRows(skin, influences, vertices, rows, fast=False):
@@ -51,7 +51,7 @@ def writeRows(skin, influences, vertices, rows, fast=False):
     """
     if not vertices:
         return
-    skin.setWeights(influences, rows, vertices=vertices, rows=True, fast=fast)
+    skin.setWeights(influences, rows, components=vertices, rows=True, fast=fast)
 
 
 
@@ -161,8 +161,8 @@ def setValue(target, influence, value, mode="set"):
     node = influences_module.find(skin, influence)
     if influences_module.isLocked(skin, node):
         raise ValueError("{} is locked".format(node.getName(short=True)))
-    current = list(skin.getWeights([node], vertices=vertices))
-    skin.setWeights([node], newValues(current, float(value), mode), vertices=vertices, normalize=True)
+    current = list(skin.getWeights([node], components=vertices))
+    skin.setWeights([node], newValues(current, float(value), mode), components=vertices, normalize=True)
     return len(vertices)
 
 

@@ -1090,7 +1090,7 @@ Mayaコマンド・nodeTypeに対応する名前は、Maya標準の表記を優�
 ### 複数形ノードの基底クラス
 
 - ノードコレクションは `Nodes` を基底にし、`Joints`・`SkinClusters` は `Nodes` の派生とする。`Nodes` 自体は `Node` を継承しない。3.0.0で `DagNodes`・`Transforms`、単数メソッドへの一括転送(`_bulk_entries`・`callEach`)は利用が無いため廃止した。
-- 12.2.0(2026-11-11のユーザー指定)で、単数のメソッドを複数形から呼べるようにした。`Nodes.__getattr__`・`Components.__getattr__` が、コレクションに無い公開メソッド名を「各要素の同名メソッドを同じ引数で保持順に呼び、戻り値を保持順のリストで返す関数」として返す(書込みも常にリスト。コレクション自身の明示メソッドが優先)。通常は1回のUndoにまとめ、`fast=True` はそのまま各メソッドへ渡す。`Nodes` は呼ぶ前に全要素がメソッドを持ち有効か確かめ(無い要素はTypeError)、どの要素も持たない名前はAttributeError。名前で呼ぶ `Nodes.callEach(method, *args, **kwargs)` も同じ動き。要素ごとに違う引数は単数を `for` で呼ぶ。`Plugs` は転送しない。
+- 12.2.0(2026-11-11のユーザー指定)で、単数のメソッドを複数形から呼べるようにした。`Nodes.__getattr__`・`Components.__getattr__` が、コレクションに無い公開メソッド名を「各要素の同名メソッドを同じ引数で保持順に呼び、戻り値を保持順のリストで返す関数」として返す(書込みも常にリスト。コレクション自身の明示メソッドが優先)。通常は1回のUndoにまとめ、`fast=True` はそのまま各メソッドへ渡す。`Nodes` は呼ぶ前に全要素がメソッドを持ち有効か確かめ(無い要素はTypeError)、どの要素も持たない名前はAttributeError。名前で呼ぶ `Nodes.callEach(methodName, *args, **kwargs)` も同じ動き。要素ごとに違う引数は単数を `for` で呼ぶ。`Plugs` は転送しない。
 - 型スタブでは、転送するメソッドを各コレクションへ書き出す(`tools/generate_mlib_stubs.py` の `_forwards`。`Nodes` は `Node`・`DagNode`・`Transform` のメソッド)。`Nodes` は要素の型を引数に取る(`Nodes[Transform]`。既定は `Node`、共変)ため、`mlib.ls(type="transform")[0]` は `Transform`、`for n in mlib.ls(type="joint")` の `n` は `Joint` として補完される。型を指定しない `ls` の戻り値は従来どおりの組み合わせ型。実行時も `Nodes[Transform]` と書けるよう `Nodes.__class_getitem__` はクラス自身を返す。
 - 複数形が持つのは、listとしての振る舞い(`__iter__`・`__len__`・`__getitem__`・`copy`、6.0.0で `+`・`==`・`sort`)と入力検証(`_resolve_inputs`・`_validate_inputs`)、一括の書込み(5.0.0)に加え、`Joints.sortedByDepth()`・`Joints.removeInfluence()`・`Joints.delete()`(10.6.0)だけとする。`+` は左辺の型で構築と同じ重複除外・型検証を行い、`==` は同じ並びのコレクション・list・tupleと比べる(このためハッシュ不可)。`sort(*, key=None, reverse=False)`(2026-11-26から list.sort と同じくキーワード専用)はその場で並べ替えてNoneを返し、keyの省略時は完全名(コンポーネントは実番号)の順にする。
 - `mlib.ls` は常に集まりで返す(6.0.0): ノードだけなら `Nodes`(`type="joint"` は `Joints`、`type="skinCluster"` は `SkinClusters`)、アトリビュートだけなら `Plugs`(`plugs/plug.py`)、同じシェイプの同じ種類のコンポーネントだけなら `Vertices`/`Edges`/`Faces`/`UVs`/`CVs`。種類が混在する場合だけlist、それ以外の0件は空の `Nodes`(コンポーネント型指定の0件はシェイプが決まらないため空の `Nodes`)。集まりは構築と同じく重複を除く。
@@ -1516,8 +1516,7 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
   `Transform.matchTransform(target, *, position=, rotation=, scale=, pivots=)`、`MultiPlug.removeElement(index, *, shift=)`。
   位置のまま残したもの(表に理由): 数学型の `tolerance`(om2 と同じ)、`Node.addAttr` の `type`(名前と型を続けて書く)、`NodeRef(name, dagPath, type)`、
   `Components.pop(index)`(list と同じ)、`MultiPlug.getElement(index)`(主な値)、`BlendShape.resetTargetVertices(target, vertices)`、`bakeResults(nodes, attributes, time)`、`NameMapping(nameMap, replace, namespaceMap)`。
-- **決まり文句**: `fast` は「TrueはUndoなしのOpenMaya更新。既定False。」、`check` は「Trueなら書き込む前に確かめ、問題があれば何も書かずに例外にする。既定はFalseで、
-  確かめずに書く(Mayaが拒否したときだけ例外になる)。」のあとへ「確かめるのは、…。」を続ける、`safe` は「Trueなら、失敗しても例外にしない。既定はFalse。」、
+- **決まり文句**: `fast` は「TrueはUndoなしのOpenMaya更新。既定False。」、`check` は「Trueなら、この操作の追加の事前検査を行う。既定はFalse。」に続けて具体的な検査対象を書く。`safe` は「Trueなら、失敗しても例外にしない。既定はFalse。」、
   `skipExisting` は「Trueなら、すでに目的の状態のときは何もしない。既定はFalse。」、`skipConnected` は「Trueなら、接続があるノードは削除しない。既定はFalse。」、
   `ws` は「worldSpaceの短縮名。worldSpaceと同時には指定できない(TypeError)。」だけ。
 - **既定値の食い違い(同じ日にユーザーが案のとおりに決めた)**: 16件のうち、動きを変えたのは5件。

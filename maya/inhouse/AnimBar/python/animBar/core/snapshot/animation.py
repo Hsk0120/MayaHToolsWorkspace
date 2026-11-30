@@ -139,7 +139,7 @@ class AnimationSnapshot(Snapshot):
             ValueError: modeが対応していない値の場合、timeOffsetが有限な値でない場合、
                 またはtimingが ``"frame"``・``"sec"`` 以外の場合。
         """
-        return self._run_apply({"nameMap": nameMap, "replace": replace, "namespaceMap": namespaceMap}, self._apply_options(mode, timeOffset, timing, createLayers))
+        return self._run_apply({"nameMap": nameMap, "replacements": replace, "namespaceMap": namespaceMap}, self._apply_options(mode, timeOffset, timing, createLayers))
 
     def validate(self, *, nameMap=None, replace=None, namespaceMap=None, mode="replace", timeOffset=0, timing="frame", createLayers=True):
         """適用する前に、シーンとの対応を確かめる。シーンは変えない。
@@ -164,7 +164,7 @@ class AnimationSnapshot(Snapshot):
                 またはtimingが ``"frame"``・``"sec"`` 以外の場合。
         """
         return self._run_validate(
-            {"nameMap": nameMap, "replace": replace, "namespaceMap": namespaceMap}, self._apply_options(mode, timeOffset, timing, createLayers)
+            {"nameMap": nameMap, "replacements": replace, "namespaceMap": namespaceMap}, self._apply_options(mode, timeOffset, timing, createLayers)
         )
 
     def _apply_options(self, mode, time_offset, timing, create_layers):

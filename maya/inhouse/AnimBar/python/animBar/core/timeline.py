@@ -127,7 +127,7 @@ def jumpToKey(direction=0):
     if direction == 0:
         selected = keys.graphEditorKeys()
         chosen = [time for curve, indices in selected.items()
-                  for time in curve.getKeyframes(indices).getValues(input=True)]
+                  for time in curve.getKeyframes(indices).getValues(readInput=True)]
         if chosen:
             # 複数のカーブで選んだキーの真ん中あたりを見られるよう、平均の時刻へ移る(aTools と同じ)。
             Time.setCurrent(sum(chosen) / len(chosen))

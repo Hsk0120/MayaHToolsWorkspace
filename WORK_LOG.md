@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Codex (2026-12-01): mlibの引数名を131定義・168件で実装と照合。公開引数のフォーマッター、スタブ、Sphinx、利用側を同期。mlib b04d36b。書式5検査、noMaya 233件、Maya 2027 8,641件、利用側1,013件、AnimBar 115件、AnimStash 63件、SkinWeightKit 102件、HTools 9件を確認。全件表は docs/research/mlib-args-9h-20261130/実装した引数名一覧.md 。
+
 - Claude Code (2026-12-01): mlrig夜間: IrisDiaphragm(カメラの絞り羽根)を追加。絞りの段数 stop から、count 枚の羽根(支点を通るまっすぐな縁が開口の円に接する)と駆動リング(羽根のピンと放射状の溝)の行列、開口の半径・面積の比・角度・excess を求める。標準ノードのみ。setups/irisDiaphragm.py・テスト10件・docs/iris_diaphragm.rst・サンプル・tools/demo_iris_diaphragm.py。Maya 2027 の隔離mayapyで test_irisDiaphragm 10件・standard 79件・setups 866件OK、Sphinx -W 成功。検証動画384フレーム合格。コミット・プッシュ(このコミット)。
 
 - Claude Code (2026-11-30): ユーザー指定で、mlib のテストのメソッド 1641個(235ファイル)へ、確かめる内容を書いた1行の docstring を足した(コードは変えていない。docstring を除いた AST が同じことを確認)。noMaya/test_runAll.py に、docstring の無いテストのメソッドを報告する検査を足した。cmds どうしを比べていた test_objExists_matches_maya_cmds_for_strings を mlib.objExists と比べる形に直した。AnimBar は、コピー・貼付けの右クリックのメニューのポーズ・アニメーションのファイルへの保存と復元(別の名前空間・Undo・Cancel・見つからない対象の表示)を、使い捨ての GUI で確かめる検査を guiCheck.py に足した(2022・2027 で成功。本体は変えていない)。

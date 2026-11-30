@@ -185,7 +185,7 @@ def inspectResetKeys():
         if plug is None:
             continue
         path = plug.getNode().getName(full=True) + "." + plug.getAttributeName()
-        inputs = curve.getKeyframes(indices).getValues(input=True)
+        inputs = curve.getKeyframes(indices).getValues(readInput=True)
         rows.append((curve.getName(), path, inputs, plug.getDefault(uiUnits=True)))
     return rows
 
