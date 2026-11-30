@@ -1680,3 +1680,27 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
   `cmds.objExists`どうしを比べていた(必ず通るテスト)。`mlib.objExists`と`cmds.objExists`を比べる形に直した(Maya 2022・2027で成功)。
 - 本体の一部や補助メソッドを読み切らずに書いたものが約30個ある(長い突き合わせのテスト・クラス定数の表を回すテストなど)。
   文は「何と何を比べるか」に留めてあり、テストを直すときに一緒に見直す。
+
+
+## Maya2027標準Skin Toolsとの互換(2026-11-30)
+
+ユーザー指定により、ngSkinTools2を基盤とするMaya2027の標準Skin Toolsはmlib本体の対応範囲に残す。
+外部ツール連携という理由で分離する案は撤回する。
+
+- レイヤーの保存復元は既存のname/enabled/opacity/parent/index/weights/mask/dqに、effects(ミラー3対象と方向)・lockedInfluencesを加える。
+  ロック番号は保存したinfluencesの位置で持ち、復元先の論理番号へ変換する。古い保存値では省略できる。
+- 選択中のレイヤーを暗黙の編集対象にしない。setWeights/setBlendWeights、prune/round/limit/redistribute/transfer、
+  mirror/smooth、setMaxInfluencesはレイヤーがあるとき更新前に拒否する。copyWeightsToは転送先を保護する。
+  レイヤーなしの保存値をレイヤー付きskinへ復元する場合も、合成値だけ更新して後で上書きされるため拒否する。
+- addInfluencesはweight=0の登録を維持する。weight>0とremoveInfluences(unused=True)はレイヤー付きでは拒否する。
+  明示したインフルエンスの解除は従来どおりレイヤーごとの移送を維持する。
+- 空のngst2SkinLayerDataが残った場合は、標準APIでレイヤーが空であることを確認できれば通常の編集を許可する。
+  未ロードの未知データは引き続き保護する。自動ロード・自動ベイク・自動削除はしない。
+- fastでもレイヤー作成・設定のMayaコマンドはUndoに記録され得る既存仕様を明記する。Undo設定自体は変更しない。
+- ペイントツールの選択状態・色・スキン全体のミラー対応設定は、このJSONの保存範囲に含めない。
+  Skin Tools全体の設定バックアップと、現在提供しているウェイト/レイヤーデータの保存復元を区別する。
+- テストではMaya2027標準同梱のmll/Python APIを優先し、旧版の別途インストール版と区別する。
+
+検証証拠は `.maya-output/mlib-skin2027-fix/`、調査メモは `docs/research/mlib-scope-20261130/`。
+
+同日の全版回帰で、Skin Toolsとは独立した既存の版条件も訂正した。skinClusterのmultiを使うテストは2024以降へ限定。AnimCurve.reduceKeysのUndo後に接続先の評価が残るMaya標準の制限は、2022だけでなく2023/2024でも再現したため、説明と既知不一致(expectedFailure)の対象を2022〜2024へ更新した。2025〜2027ではUndo直後の復元を確認。キー自体は戻り、時刻変更で再評価すると値も戻る。独自のUndo補正は追加していない。

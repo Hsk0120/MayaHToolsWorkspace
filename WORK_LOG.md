@@ -2124,3 +2124,7 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 | Claude Code | 2026-09-24 | WORK_LOG.md(新規), CLAUDE.md, AGENTS.md, .github/copilot-instructions.md | Claude Code/Codex/Copilot並行運用のためのハンドオフファイル(WORK_LOG.md)を新設し、3つの指示ファイルに参照ルールを追記 |
 
 - Codex (2026-11-30): mlib対応範囲の縮小を静的検討。外部スキン連携・編集方針・組立/環境操作の分離候補と残す基盤を整理。未採用案はdocs/research/mlib-scope-20261130/proposal.md。コード変更・Mayaテスト・コミットなし。全API/全利用先は未監査。
+
+- Codex (2026-11-30): Maya2027標準Skin Toolsを本体対応に残すユーザー指定を反映し分離案撤回。同梱ngSkinTools2 2.5/APIでレイヤー既存3テスト成功、登録解除/Undo確認。ミラー効果の保存復元欠落とsetWeightsの再評価上書きを再現。mayapyの同梱UIコールバックエラーあり、GUI未確認。詳細docs/research/mlib-scope-20261130/skin2027-compatibility.md、証拠.maya-output/mlib-skin2027-audit/。製品変更なし。
+
+- Codex (2026-11-30): Maya2027標準Skin Toolsのレイヤー保存にミラー効果・インフルエンスロックを追加。合成値への直接編集を更新前に拒否し、空のレイヤーデータは通常編集可。同梱版優先で検証。Maya2022〜2027の全498ファイルを実行: 2022=8642件、2023=8641件、2024/2025/2026/2027=8640件。2023/2024初回の版条件不備を修正し対象2ファイル再実行(199件)成功、2027同再実行198件成功。Maya標準keyReducerのUndo後評価残留(2022〜2024)は既知不一致として保持し隠していない。noMaya230件・利用側1003件成功、標準2027 GUIの11件・ma/mb保存再読込・UIのレイヤー変更Undo/Redo成功(コマンドエラー0)。Sphinx371ページ・参照・型スタブ・format_mlib --checkの5項目[OK]。ペイントの全ジェスチャー未検証、選択状態/色/全体ミラー対応はJSON保存対象外。証拠.maya-output/mlib-skin2027-fix/。mlib 946a3ecをpush済み。親参照とこの検証記録をコミット/pushする。
