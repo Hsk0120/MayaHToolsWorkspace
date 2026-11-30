@@ -120,6 +120,110 @@ def dock_and_settings(bar, preferences, settingsDialog, startup, QtCore, QtGui, 
     return checks
 
 
+def snapshot_files(widget, QtWidgets, output):
+    """コピー・貼付けの右クリックのメニューの、ポーズ・アニメーションのファイルへの保存と復元を、画面の処理ごと確かめる。
+
+    ファイルを選ぶ画面・名前空間を聞く画面・確認の画面は、決まった答えを返す関数に差し替える。
+
+    Returns:
+        dict: 確認の結果。
+    """
+    import maya.cmds as cmds
+
+    from animBar.ui import bar
+
+    checks = {}
+    folder = Path(output) / "snapshot"
+    folder.mkdir(parents=True, exist_ok=True)
+    answers = {"path": "", "namespace": None, "button": QtWidgets.QMessageBox.Ok, "texts": []}
+    originals = (
+        QtWidgets.QFileDialog.getSaveFileName,
+        QtWidgets.QFileDialog.getOpenFileName,
+        QtWidgets.QInputDialog.getText,
+        QtWidgets.QMessageBox.exec_,
+    )
+
+    def message_exec(dialog):
+        answers["texts"].append(dialog.text())
+        return answers["button"]
+
+    def ask_namespace(*_args, **options):
+        text = options.get("text", "")
+        return (text if answers["namespace"] is None else answers["namespace"]), True
+
+    QtWidgets.QFileDialog.getSaveFileName = staticmethod(lambda *_args, **_options: (answers["path"], ""))
+    QtWidgets.QFileDialog.getOpenFileName = staticmethod(lambda *_args, **_options: (answers["path"], ""))
+    QtWidgets.QInputDialog.getText = staticmethod(ask_namespace)
+    QtWidgets.QMessageBox.exec_ = message_exec
+    try:
+        cmds.namespace(add="snapA")
+        cmds.namespace(add="snapB")
+        source = cmds.spaceLocator(name="snapA:ctrl")[0]
+        target = cmds.spaceLocator(name="snapB:ctrl")[0]
+        cmds.setAttr(source + ".translateX", 3.0)
+        cmds.setKeyframe(source, attribute="translateY", time=2, value=1.0)
+        cmds.setKeyframe(source, attribute="translateY", time=9, value=5.0)
+        cmds.select(source, replace=True)
+
+        # ポーズ: 保存 → 値を変える → 同じ名前空間へ復元。
+        answers["path"] = str(folder / "pose.json")
+        widget._save_snapshot(bar.PoseSnapshot)
+        checks["snapshot_pose_saved"] = (folder / "pose.json").is_file()
+        cmds.setAttr(source + ".translateX", 0.0)
+        widget._load_snapshot(bar.PoseSnapshot)
+        checks["snapshot_pose_restored"] = round(cmds.getAttr(source + ".translateX"), 3)
+        cmds.undo()
+        checks["snapshot_pose_undo"] = round(cmds.getAttr(source + ".translateX"), 3)
+
+        # ポーズ: 別の名前空間へ復元する。確認の画面で Cancel を選んだら何も変えない。
+        answers["namespace"] = "snapB"
+        answers["button"] = QtWidgets.QMessageBox.Cancel
+        widget._load_snapshot(bar.PoseSnapshot)
+        checks["snapshot_pose_cancel"] = round(cmds.getAttr(target + ".translateX"), 3)
+        answers["button"] = QtWidgets.QMessageBox.Ok
+        widget._load_snapshot(bar.PoseSnapshot)
+        checks["snapshot_pose_namespace"] = round(cmds.getAttr(target + ".translateX"), 3)
+
+        # アニメーション: 保存 → 別の名前空間へ復元(保存したフレームのまま)。
+        answers["path"] = str(folder / "animation.json")
+        widget._save_snapshot(bar.AnimationSnapshot)
+        checks["snapshot_animation_saved"] = (folder / "animation.json").is_file()
+        widget._load_snapshot(bar.AnimationSnapshot)
+        checks["snapshot_animation_times"] = cmds.keyframe(target + ".translateY", query=True, timeChange=True)
+        checks["snapshot_animation_values"] = cmds.keyframe(target + ".translateY", query=True, valueChange=True)
+
+        # 見つからない名前空間へ復元すると、確認の画面に見つからない数が出て、何も変えない。
+        answers["path"] = str(folder / "pose.json")
+        answers["namespace"] = "snapNone"
+        answers["texts"] = []
+        widget._load_snapshot(bar.PoseSnapshot)
+        checks["snapshot_missing_reported"] = bool(answers["texts"]) and "1 missing" in answers["texts"][-1]
+
+        # キーの無いノードのアニメーションは保存しない。何も選んでいなければ保存しない。
+        cmds.select(target, replace=True)
+        cmds.cutKey(target)
+        for name, selection in (("snapshot_no_curves_error", target), ("snapshot_no_selection_error", None)):
+            cmds.select(selection, replace=True) if selection else cmds.select(clear=True)
+            answers["path"] = str(folder / "never.json")
+            try:
+                widget._save_snapshot(bar.AnimationSnapshot)
+                checks[name] = False
+            except ValueError:
+                checks[name] = True
+        checks["snapshot_no_file_on_error"] = not (folder / "never.json").exists()
+    finally:
+        (
+            QtWidgets.QFileDialog.getSaveFileName,
+            QtWidgets.QFileDialog.getOpenFileName,
+            QtWidgets.QInputDialog.getText,
+            QtWidgets.QMessageBox.exec_,
+        ) = originals
+        for namespace in ("snapA", "snapB"):
+            if cmds.namespace(exists=namespace):
+                cmds.namespace(removeNamespace=namespace, deleteNamespaceContent=True)
+    return checks
+
+
 def main(output_dir=None, finished=None):
     """バーを表示し、確認の結果を ``result.json`` に書いて finished を呼ぶ。
 
@@ -327,6 +431,7 @@ def main(output_dir=None, finished=None):
             checks["menus"] = menus
             checks["menu_items_without_tips"] = untipped
             cmds.delete(moved)
+            checks.update(snapshot_files(widget, QtWidgets, output))
             checks.update(dock_and_settings(bar, preferences, settingsDialog, startup, QtCore, QtGui, QtWidgets,
                                             wrapInstance, omui, output, result))
             animBar.toggle()
@@ -346,7 +451,13 @@ def main(output_dir=None, finished=None):
                         "window_menu_icon": True,
                         "show_keeps_bar": True, "drag_floats": True, "drag_moves_window": True,
                         "double_click_docks": True, "docked_tab_hidden": True, "settings_hide_section": True,
-                        "settings_size_rebuild": True, "settings_reset": True}
+                        "settings_size_rebuild": True, "settings_reset": True,
+                        "snapshot_pose_saved": True, "snapshot_pose_restored": 3.0, "snapshot_pose_undo": 0.0,
+                        "snapshot_pose_cancel": 0.0, "snapshot_pose_namespace": 3.0,
+                        "snapshot_animation_saved": True, "snapshot_animation_times": [2.0, 9.0],
+                        "snapshot_animation_values": [1.0, 5.0], "snapshot_missing_reported": True,
+                        "snapshot_no_curves_error": True, "snapshot_no_selection_error": True,
+                        "snapshot_no_file_on_error": True}
             failed = [name for name, value in expected.items() if checks.get(name) != value]
             if checks["tween_slider_value"] != [7.5]:
                 failed.append("tween_slider_value")

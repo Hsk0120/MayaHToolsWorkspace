@@ -1666,3 +1666,17 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
   (文字列との`+`は元からTypeError)。つまり、元の式が動いていた所では、どの部品も文字列。
 - 確認: `format_mlib.bat --check`が`[OK]`、型スタブを作り直して`--check`、noMaya 229件、Mayaのテスト一式が2022・2027で成功、
   `run_rig_packages.py --suite all`、Sphinxのビルド。引用符つきの値を期待していたテストは1件(`test_callbacks_check.py`)で、期待値を直した。
+
+## テストのメソッドのdocstring(2026-11-30)
+
+2026-11-29の調査で「直せない」としていた、docstringの無いテストのメソッド(1641個・235ファイル)に、確かめる内容を書いた1行のdocstringを足した
+(ユーザーの指定「対応してプッシュ」)。
+
+- 書き方: 日本語の1行で句点で終える。どのAPIへ何を渡して、何になる(どの例外になる)かを書く。日本語と英数字の間に空白を入れない。
+- やり方: ファイルを9つの組(各約180個)に分け、組ごとにテストの本体を読んで書いた。足した後に、docstringを除いたASTがHEADと同じこと
+  (コードを変えていないこと)・全部のテストのメソッドがdocstringを持つこと・1行で句点で終わることを、組ごとと全体でスクリプトで確かめた。
+- 検査: `noMaya/test_runAll.py`の`test_test_methods_have_docstrings`が、docstringの無いテストのメソッドを報告する。
+- 書く途中で見つかった誤り: `test_interop_cmds.py`の`test_objExists_matches_maya_cmds_for_strings`が、`mlib.objExists`でなく
+  `cmds.objExists`どうしを比べていた(必ず通るテスト)。`mlib.objExists`と`cmds.objExists`を比べる形に直した(Maya 2022・2027で成功)。
+- 本体の一部や補助メソッドを読み切らずに書いたものが約30個ある(長い突き合わせのテスト・クラス定数の表を回すテストなど)。
+  文は「何と何を比べるか」に留めてあり、テストを直すときに一緒に見直す。

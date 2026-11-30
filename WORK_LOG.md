@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Claude Code (2026-11-30): ユーザー指定で、mlib のテストのメソッド 1641個(235ファイル)へ、確かめる内容を書いた1行の docstring を足した(コードは変えていない。docstring を除いた AST が同じことを確認)。noMaya/test_runAll.py に、docstring の無いテストのメソッドを報告する検査を足した。cmds どうしを比べていた test_objExists_matches_maya_cmds_for_strings を mlib.objExists と比べる形に直した。AnimBar は、コピー・貼付けの右クリックのメニューのポーズ・アニメーションのファイルへの保存と復元(別の名前空間・Undo・Cancel・見つからない対象の表示)を、使い捨ての GUI で確かめる検査を guiCheck.py に足した(2022・2027 で成功。本体は変えていない)。
+
 - Claude Code (2026-11-30): ユーザー指定で、mlib の書き方の統一の残り4件を質問の形で決めて入れた(_tools/check_mlib_text.py の L107〜L110。例外の文言の最後の値の !r を外す・bool の説明は「Trueなら」・既定値は「既定は」・文字列リテラルと式の + は f-string)。引数の表の決まり文句(fast・worldSpace)と L073 の固定文も変えた。format_mlib --check [OK]、noMaya 229、Maya のテスト一式 2022・2027 成功、型スタブ作り直し。続けて AnimStash(maya/inhouse/AnimStash。ポーズ・アニメーション・選択セット・ミラーの表のライブラリ)の v1 を実装した(core・ui・HTools の入口・.mod・説明ページ)。mayapy 63件と使い捨ての GUI の確認が 2022・2027 で成功。
 
 - Claude Code (2026-11-30): mlrig 夜間。`mlrig/setups/macPhersonStrut.py` の MacPhersonStrut(マクファーソン・ストラット式サスペンション)を追加した。車輪の上下動 travel から、ロワアーム・ストラット・ナックルのワールド行列と、ストラットの長さ・縮み、キャンバーの変化、横への動き(scrub)を出力する(P = (sqrt(a² - t²), t)、L = |T - P|、φ = atan2(-(Tx - Px), Ty - t)、camber = φ0 - φ)。基準の姿勢(車高)は restTravel、bump・droop の外は端で止めて excess へ出す。標準ノードのみ。テスト10件(`test_macPhersonStrut.py`)、文書(`docs/macpherson_strut.rst`)、サンプル、検証デモ(`tools/demo_macpherson_strut.py`)。Maya 2027 の隔離mayapy: standard 79件OK、setups 856件OK、Sphinx -W 成功。検証動画456フレーム合格。コミット・プッシュ(このコミット)。
@@ -2120,3 +2122,5 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 | Codex | 2026-09-24 | maya/inhouse/mlib/editors/channelBox.py, editors/__init__.py, selection.py, cmds/channelBox.py, cmds/captureSelection.py, __tests__/test_channel_box.py, __tests__/test_selection.py, docs/selection_and_channelbox.rst | 連携ルール確認時に完了作業を追記。ChannelBoxとSelectionを追加。選択復元・Undo・属性解決をstandaloneで検証。ChannelBoxの実UI選択・解除は未検証。未コミット |
 | Claude Code | 2026-09-24 | maya/inhouse/mlib/nodes/node.py, skinCluster.py, maths/matrix.py, maths/easing.py(新規), utils/naming.py(新規), plugs/plug.py | 属性並び替え(move_attribute)・非線形ウェイト再分配(redistribute_weights)・行列ミラー(Matrix.mirrored)・名前サニタイズ(legalize_name)を追加。plug.py の attrType() 呼び出し漏れバグを修正 |
 | Claude Code | 2026-09-24 | WORK_LOG.md(新規), CLAUDE.md, AGENTS.md, .github/copilot-instructions.md | Claude Code/Codex/Copilot並行運用のためのハンドオフファイル(WORK_LOG.md)を新設し、3つの指示ファイルに参照ルールを追記 |
+
+- Codex (2026-11-30): mlib対応範囲の縮小を静的検討。外部スキン連携・編集方針・組立/環境操作の分離候補と残す基盤を整理。未採用案はdocs/research/mlib-scope-20261130/proposal.md。コード変更・Mayaテスト・コミットなし。全API/全利用先は未監査。
