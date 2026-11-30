@@ -76,6 +76,7 @@ class SetupSamples:
         ("umbrella", "Umbrella - eight ribs opened by the runner"),
         ("beltDrive", "BeltDrive - two pulleys and a belt"),
         ("macPhersonStrut", "MacPhersonStrut - lower arm, strut and knuckle"),
+        ("irisDiaphragm", "IrisDiaphragm - six aperture blades and the ring"),
         ("cableSag", "CableSag - hanging cable between two posts"),
         ("rotationMinimizingFrames", "RotationMinimizingFrames - points"),
         ("rotationMinimizingFramesCurve", "RotationMinimizingFrames - curve"),
@@ -665,6 +666,24 @@ class SetupSamples:
         _output(name + "_knuckleOut", root, owner + ".knuckleMatrix", ((1.5, 1.0, 0.0),))
         length = MacPhersonStrut.evaluate(0.0, 4.0, 3.0, 6.0, 1.5, 1.5)[4]
         _output(name + "_strutOut", root, owner + ".strutMatrix", ((0.0, -length, 0.0),))
+        return setup, setup.container
+
+    @classmethod
+    def _irisDiaphragm(cls, name, root):
+        """6枚羽根の絞り(支点の円の半径4、全開の半径3)。羽根(緑、支点から。先の子jointが縁の先とピン)と駆動リング
+        (緑、先の子jointが0枚目の溝の向き)。containerの ``stop`` (絞りの段数)を増やすと、羽根が支点のまわりに回って
+        開口が狭まり(1段で面積が半分)、リングが回る。全開・最小(半径0.3)の外は端で止まり ``excess`` に超えた量が出る。"""
+        from .setups import IrisDiaphragm
+
+        count = 6
+        base = _transform(name + "_base", root, translate=(0, 6, 0))
+        setup = IrisDiaphragm.create(base, count=count, pivotRadius=4.0, maxRadius=3.0, minRadius=0.3,
+                                     pinDistance=1.5, name=name)
+        owner = str(setup.container)
+        for index in range(count):
+            _output("{}_blade{}Out".format(name, index), root, "{}.blade{}Matrix".format(owner, index),
+                    ((1.5, 0.0, 0.0), (5.0, 0.0, 0.0)))
+        _output(name + "_ringOut", root, owner + ".ringMatrix", ((4.5, 0.0, 0.0),))
         return setup, setup.container
 
     @classmethod
