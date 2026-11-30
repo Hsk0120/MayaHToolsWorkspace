@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Claude Code (2026-11-30): ユーザー指定で、mlib の書き方の統一の残り4件を質問の形で決めて入れた(_tools/check_mlib_text.py の L107〜L110。例外の文言の最後の値の !r を外す・bool の説明は「Trueなら」・既定値は「既定は」・文字列リテラルと式の + は f-string)。引数の表の決まり文句(fast・worldSpace)と L073 の固定文も変えた。format_mlib --check [OK]、noMaya 229、Maya のテスト一式 2022・2027 成功、型スタブ作り直し。続けて AnimStash(maya/inhouse/AnimStash。ポーズ・アニメーション・選択セット・ミラーの表のライブラリ)の v1 を実装した(core・ui・HTools の入口・.mod・説明ページ)。mayapy 63件と使い捨ての GUI の確認が 2022・2027 で成功。
+
 - Claude Code (2026-11-30): mlrig 夜間。`mlrig/setups/macPhersonStrut.py` の MacPhersonStrut(マクファーソン・ストラット式サスペンション)を追加した。車輪の上下動 travel から、ロワアーム・ストラット・ナックルのワールド行列と、ストラットの長さ・縮み、キャンバーの変化、横への動き(scrub)を出力する(P = (sqrt(a² - t²), t)、L = |T - P|、φ = atan2(-(Tx - Px), Ty - t)、camber = φ0 - φ)。基準の姿勢(車高)は restTravel、bump・droop の外は端で止めて excess へ出す。標準ノードのみ。テスト10件(`test_macPhersonStrut.py`)、文書(`docs/macpherson_strut.rst`)、サンプル、検証デモ(`tools/demo_macpherson_strut.py`)。Maya 2027 の隔離mayapy: standard 79件OK、setups 856件OK、Sphinx -W 成功。検証動画456フレーム合格。コミット・プッシュ(このコミット)。
 
 - Claude Code (2026-11-29): ユーザー指定で、mlib に文章の書き方と関数の並びの検査・自動修正を足した(_tools/check_mlib_text.py。check_mlib_layout.py の L100〜L106、format_mlib.bat は --check なしで直す)。docstring・コメントの日本語と英数字・括弧の間の空白(約1500行)、cmds の短縮フラグ5か所、モジュール直下の非公開の関数の位置(162個)を直し、テストのクラス名を …Test に揃えた。TRY004・A001 などは見送り(理由は docs/mlib-api-design.md)。
@@ -437,7 +439,7 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 - Claude Code (2026-11-10): mlib 10.6.0の追補。influence解除の全入口でウェイトのロックを一時解除して戻し、スキニングレイヤーでは拒否しない(レイヤーのデータは更新しない。実物のngSkinToolsでは未確認)。`Joint(s).delete`にfastを実装。未コミット。
 
-- Claude Code (2026-11-10): mlib 10.6.0。`Joint.delete`を自身と子孫のinfluence解除付きにし(`removeInfluence=False`で標準削除、解除が必要なfastはNotImplementedError)、`Joints.delete`・`Joints.removeInfluence`を追加。`mlib.delete`は標準削除のまま。Maya2022/2027の全2,439件、静的検査162件、`test_rig_packages --suite all`834件、Sphinxビルドは成功。未コミット。
+- Claude Code (2026-11-10): mlib 10.6.0。`Joint.delete`を自身と子孫のinfluence解除付きにし(`removeInfluence=False`で標準削除、解除が必要なfastはNotImplementedError)、`Joints.delete`・`Joints.removeInfluence`を追加。`mlib.delete`は標準削除のまま。Maya2022/2027の全2,439件、静的検査162件、`test_rig_packages --suite all`834件、Sphinxビルドは成功。
 
 - Claude Code (2026-11-10): mlib 10.5.1。`removeInfluence(s)`・`Joint.removeInfluence`の祖先移送を、移送元にウェイトがある頂点の2列の書込みと、その範囲だけの検査に絞った(4万頂点・60インフルエンスのmayapy計測で1.34秒→0.23秒)。Maya2022/2027の全196ファイル2,422件、静的検査162件、`test_rig_packages --suite all`、Sphinxビルドは成功。GUIのMayaでの実測は未実施。未コミット。
 - Claude Code (2026-11-10): mlrig夜間で、呼吸の値から肋骨をポンプハンドル・バケットハンドルの2軸で回し、胸骨を追従させる RibBreathing(setups/ribBreathing.py)を追加。標準ノードのみ。テスト16件、Setup Samples、文書、検証デモ。隔離Maya 2027で setups 693件・standard 76件OK、Sphinx -W成功、検証動画464フレームOK。コミット・プッシュ(このコミット)。
