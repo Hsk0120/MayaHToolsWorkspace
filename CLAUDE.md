@@ -124,7 +124,7 @@ pytestやCIランナーは無く、Maya(mayapy)経由での手動実行が前提
 - **cmds突き合わせ(回帰防止の体系的な仕組み)**: `__tests__/inMaya/integration/test_parity_cmds.py` は、`docs/mlib-api-design.md` のMayaコマンドとOpenMayaの使い分けの方針でcmds→om2に置き換えた読み取り専用メソッドについて、mlib側の戻り値とcmds側の生の値を**同一テスト内で突き合わせる**専任ファイル。他のtest_*.pyにある「固定の期待値になるか」だけのテストと異なり、Mayaバージョン変更やAPIの挙動変化・リファクタによる回帰を継続的に検知する目的を持つ。新しくcmds→om2の置き換えを行った場合はこのファイルに対応する突き合わせを追加するのが規約(既存の突き合わせ一覧はファイル冒頭のdocstringを参照)。一致しないものはcmdsに戻す。
 - **利用側の回帰**: mlrig・mlib_bifrost・標準プラグイン連携は、ワークスペースのルートで `"C:\Program Files\Autodesk\Maya2027\bin\mayapy.exe" tools\run_rig_packages.py --suite all` を実行する(2027)。`--suite setups` 等の個別指定もあるが、mlibの変更後の回帰確認は `all` を使う(`setups` だけでは `standard`・`native`・`bifrost`・`mlib` が走らない)。`setups` は `mlrig/__tests__/inMaya/unit/setups/`・`inMaya/unit/examples/` をフォルダーから集める。各テストは新規シーンへ切り替えるため Maya GUI 内では実行しない。
 - `inMaya/integration/test_reload_commands.py` は `subprocess` で mayapy を別プロセス起動して一時コピーのmlibを確かめるため、mayapy 以外(Maya GUI)では skip する。Maya GUI の commandPort 経由で送らない。
-- mlibのSphinx文書は `maya/inhouse/mlib/_tools/build_mlib_docs.bat --no-pause` でビルドし、mlibの `_tools/check_mlib_docs.py --check-directory` と `_tools/check_mlib_doc_getter_names.py` で検査する(手順は `__tests__/README.md`)。
+- mlibのSphinx文書は `maya/inhouse/mlib/_tools/build_mlib_docs.bat --no-pause` でビルドし、mlibの `_tools/check_mlib_docs.py --check-directory` で検査する(手順は `__tests__/README.md`)。2026-12-02のユーザー指定により、文書のサイトに正式なget/isの名前が載っているかを見ていた `check_mlib_doc_getter_names.py` は削除した(Sphinxの `-n -W`・改名の表(A017)・docstringの参照先の検査(L115)が代わりを務め、Sphinxはフォーマッターとテストの後にビルドする流れのまま)。
 
 ## アーキテクチャ
 

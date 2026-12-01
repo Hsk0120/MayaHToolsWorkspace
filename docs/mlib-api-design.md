@@ -609,7 +609,7 @@ RUF100(効いていないnoqa)、RUF022(`__all__`の並び)、RUF001〜003(全�
 テストの`C408`(cmdsへ渡す辞書を`dict()`で組む)。`logger.py`・`decorator.py`の`PTH`とテストの`PTH`・`B023`は前述のとおり。
 
 **入れないルール**(件数は2026-11-14時点のmlib): D 7,525件・DOC 1,128件(docstringは日本語Google形式で、
-`check_mlib_docs.py`・`check_mlib_doc_getter_names.py`が担当)、ANN 6,502件(型はdocstringに書いてスタブを生成する方針と衝突)、
+`check_mlib_docs.py`が担当。`check_mlib_doc_getter_names.py` は2026-12-02に削除)、ANN 6,502件(型はdocstringに書いてスタブを生成する方針と衝突)、
 EM 2,344件・TRY 1,173件(例外文言の規約と衝突)、N 1,837件(公開APIはlowerCamelCase。`test_mlib_publicArgs.py`が担当)、
 TID252 1,616件(相対importは仕様)、FBT 373件(boolのフラグ引数はMayaの流儀)、PLC 314件(大半が`PLC0415`=意図的な関数内import)、
 SIM 297件(`SIM108`の三項化は160字近い式になり読みにくい、`SIM105`の`contextlib.suppress`はtry/except/passより遅い、
