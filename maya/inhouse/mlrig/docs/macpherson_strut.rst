@@ -25,7 +25,7 @@ Maya標準ノードのみで構築し、エクスプレッション・独自プ�
 車輪の回転は :doc:`wheel_roll` 、舵は :doc:`ackermann_steering` 、ばねは :doc:`coil_spring` (両端をストラットの
 上の取り付け点とナックル側の受け皿に置く)、ドライブシャフトは :doc:`tripod_joint` ・ :doc:`constant_velocity_joint` と
 組み合わせます。両端が互いを向くだけのシリンダーは :doc:`piston` 、上下2本のアームを持つ形(ダブルウィッシュボーン)は
-:doc:`four_bar_linkage` で組めます。
+:doc:`double_wishbone` で組めます。
 
 引数
 ----

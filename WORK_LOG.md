@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Claude Code (2026-12-02): mlrig夜間: DoubleWishbone(ダブルウィッシュボーン式サスペンション)を追加。車輪の上下動 travel から、ロワアーム・アッパーアーム・ナックルの行列、キャンバーの変化・横への動き・excess・linkExcess(組み立てられないときの過不足)を求める。標準ノードのみ。setups/doubleWishbone.py・テスト12件・docs/double_wishbone.rst・サンプル・tools/demo_double_wishbone.py。Maya 2027 の隔離mayapyで test_doubleWishbone 12件OK、setups 878件OK、standard 79件OK。Sphinx -W 成功。検証動画は612フレーム合格、Drive の Maya検証動画/mlrig-nightly へ保存。コミット・プッシュ(このコミット)。
+
 - Codex (2026-12-01 23:29 JST): mlibの優先19メソッドを改名(公開7・内部12)。利用側3ファイル・型スタブ・文書・フォーマッターの定義表を同期。フォーマッター5検査、スタブ照合、noMaya 233件に成功。Maya 2022〜2027の本体51,851件(スキップ63件を含む)で失敗0。Sphinx 371ページ、公開7件へのリンク38本を照合。HTools削除操作・比較テストは全版成功。SkinWeightKit 102件が全6版で成功。rigは2025〜2027各1,013件成功。旧3版では対応外のmlrig/mlib_bifrostを明示スキップし、mlib分を実行。Maya 2026版mlrigNodesをビルド。[公開名の対応表](docs/mlib-api-design.md#2026-12-01のメソッド名変更)。
 
 - Codex (2026-12-01): mlibの引数名を131定義・168件で実装と照合。公開引数のフォーマッター、スタブ、Sphinx、利用側を同期。mlib b04d36b。書式5検査、noMaya 233件、Maya 2027 8,641件、利用側1,013件、AnimBar 115件、AnimStash 63件、SkinWeightKit 102件、HTools 9件を確認。全件表は docs/research/mlib-args-9h-20261130/実装した引数名一覧.md 。

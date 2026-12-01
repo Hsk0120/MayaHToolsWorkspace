@@ -77,6 +77,7 @@ class SetupSamples:
         ("beltDrive", "BeltDrive - two pulleys and a belt"),
         ("macPhersonStrut", "MacPhersonStrut - lower arm, strut and knuckle"),
         ("irisDiaphragm", "IrisDiaphragm - six aperture blades and the ring"),
+        ("doubleWishbone", "DoubleWishbone - upper arm, lower arm and knuckle"),
         ("cableSag", "CableSag - hanging cable between two posts"),
         ("rotationMinimizingFrames", "RotationMinimizingFrames - points"),
         ("rotationMinimizingFramesCurve", "RotationMinimizingFrames - curve"),
@@ -684,6 +685,25 @@ class SetupSamples:
             _output("{}_blade{}Out".format(name, index), root, "{}.blade{}Matrix".format(owner, index),
                     ((1.5, 0.0, 0.0), (5.0, 0.0, 0.0)))
         _output(name + "_ringOut", root, owner + ".ringMatrix", ((4.5, 0.0, 0.0),))
+        return setup, setup.container
+
+    @classmethod
+    def _doubleWishbone(cls, name, root):
+        """ロワアーム(緑、先の子jointがロワ側のボールジョイント)・アッパーアーム(緑、先の子jointがアッパー側のボールジョイント)・
+        ナックル(緑、先の子jointがアッパー側のボールジョイントと車輪の中心)。containerの ``travel`` (車輪の上下動)を変えると、
+        2本のアームが支点のまわりに回り、ナックルが両方のボールジョイントをつないだまま傾く(``camber``)。
+        ``bump`` ・ ``droop`` の外は端で止まり ``excess`` に超えた量が出る。"""
+        from .setups import DoubleWishbone
+
+        base = _transform(name + "_base", root, translate=(0, 6, 0))
+        setup = DoubleWishbone.create(base, lowerLength=4.0, upperLength=3.0, knuckleLength=3.0, upperX=1.0,
+                                      upperY=2.6, bump=1.5, droop=1.5, name=name)
+        owner = str(setup.container)
+        rest = DoubleWishbone.evaluate(0.0, 4.0, 3.0, 3.0, 1.0, 2.6, 1.5, 1.5)
+        _output(name + "_lowerArmOut", root, owner + ".lowerArmMatrix", ((4.0, 0.0, 0.0),))
+        _output(name + "_upperArmOut", root, owner + ".upperArmMatrix", ((3.0, 0.0, 0.0),))
+        _output(name + "_knuckleOut", root, owner + ".knuckleMatrix",
+                ((rest["upperJointX"] - 4.0, rest["upperJointY"], 0.0), (1.5, 1.5, 0.0)))
         return setup, setup.container
 
     @classmethod

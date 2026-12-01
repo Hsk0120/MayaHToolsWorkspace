@@ -122,6 +122,9 @@
    * - IrisDiaphragm - six aperture blades and the ring
      - container
      - containerの ``stop`` (絞りの段数)を増やすと、6枚の羽根(緑)が支点のまわりに回って開口が狭まり(1段で面積が半分)、駆動リング(緑)が回る。全開(半径3)・最小(半径0.3)の外は端で止まり ``excess`` に超えた量が出る。
+   * - DoubleWishbone - upper arm, lower arm and knuckle
+     - container
+     - containerの ``travel`` (車輪の上下動)を変えると、ロワアーム(緑)とアッパーアーム(緑)が支点のまわりに回り、ナックル(緑)が両方のボールジョイントをつないだまま傾く( ``camber`` )。 ``bump`` ・ ``droop`` (既定1.5)の外は端で止まり ``excess`` に超えた量が出る。
    * - CableSag - hanging cable between two posts
      - 右の留め具のlocator
      - ``translateX`` で左へ近づけるほど、2本の柱の間のケーブルの9点(緑)が深く垂れ、containerの ``length`` (既定9.6)以上離すと一直線に張る。

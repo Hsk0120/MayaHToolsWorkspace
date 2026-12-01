@@ -120,6 +120,7 @@ C++・Bifrostは明示選択する比較検証用バックエンドです。
    belt_drive
    macpherson_strut
    iris_diaphragm
+   double_wishbone
    chain_net
    cable_sag
    leaf_joints

@@ -83,6 +83,7 @@ CHANGES = {
     "beltDrive": (_set(".rotation", 60.0), "_drivenOut"),
     "macPhersonStrut": (_set(".travel", 1.0), "_knuckleOut"),
     "irisDiaphragm": (_set(".stop", 2.0), "_blade0Out"),
+    "doubleWishbone": (_set(".travel", 1.0), "_knuckleOut"),
     "cableSag": (_add(".translateX", -2.0), "_cable4Out"),
     "rotationMinimizingFrames": (_add(".translateY", 2.0), "_frame1Out"),
     "rotationMinimizingFramesCurve": (_moveCv, "_frame3Out"),
@@ -161,6 +162,8 @@ CHANGES = {
 #: (ストラットがボールジョイントを向くことは test_macPhersonStrut で確認する)。
 #: IrisDiaphragmの出力は絞りの段数から作る羽根・駆動リングで、対応する入力のノードが無いため対象外
 #: (羽根の縁が開口の円に接することは test_irisDiaphragm で確認する)。
+#: DoubleWishboneの出力は車輪の上下動から作る上下のアーム・ナックルで、対応する入力のノードが無いため対象外
+#: (ナックルが2つのボールジョイントをつなぐことは test_doubleWishbone で確認する)。
 #: BodyProportionの出力は体格調整用の骨そのもの(translate・scaleへ接続)なので対象外(作成直後に骨が
 #: 動かないことは test_setup_body_proportion で確認する)。
 #: ComboWeightの出力はウェイトの値(口のブレンドシェイプのウェイトへ接続)で、対応する入力のノードが無いため

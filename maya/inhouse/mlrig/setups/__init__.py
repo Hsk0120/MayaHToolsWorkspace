@@ -82,6 +82,7 @@ from .umbrella import Umbrella
 from .beltDrive import BeltDrive
 from .macPhersonStrut import MacPhersonStrut
 from .irisDiaphragm import IrisDiaphragm
+from .doubleWishbone import DoubleWishbone
 from .comboWeight import ComboWeight
 from .rootDirectionLimit import RootDirectionLimit
 from .softIK import SoftIK
@@ -190,6 +191,7 @@ __all__ = [
     "BeltDrive",
     "MacPhersonStrut",
     "IrisDiaphragm",
+    "DoubleWishbone",
     "ComboWeight",
     "RootDirectionLimit",
     "SoftIK",
