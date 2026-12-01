@@ -204,11 +204,21 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 - Claude Code (2026-12-02): mlrig夜間: DoubleWishbone(ダブルウィッシュボーン式サスペンション)を追加。車輪の上下動 travel から、ロワアーム・アッパーアーム・ナックルの行列、キャンバーの変化・横への動き・excess・linkExcess(組み立てられないときの過不足)を求める。標準ノードのみ。setups/doubleWishbone.py・テスト12件・docs/double_wishbone.rst・サンプル・tools/demo_double_wishbone.py。Maya 2027 の隔離mayapyで test_doubleWishbone 12件OK、setups 878件OK、standard 79件OK。Sphinx -W 成功。検証動画は612フレーム合格、Drive の Maya検証動画/mlrig-nightly へ保存。コミット・プッシュ(このコミット)。
 
+- Claude Code (2026-12-02): ユーザー指定で、mlib の docstring とコードの書き方の検査・自動修正を厚くした(_tools/check_mlib_docstrings.py・check_mlib_code.py。L076〜L079・L082・L111〜L126)。足りない Args の補い・docstring の写し・Returns/Yields/Raises の補い・1行目は1文・property は「型: 説明。」・TODO は NG、選べる値は Literal(unit・timeUnit は引数の表)、公開クラス約155個に使用例、True/False の位置渡し・キーワードの順・isinstance の並び・__repr__・入力の検査の補助関数(util._require_number を追加)。noMaya 251、format_mlib --check [OK]、型スタブ作り直し。
+
 - Codex (2026-12-01 23:29 JST): mlibの優先19メソッドを改名(公開7・内部12)。利用側3ファイル・型スタブ・文書・フォーマッターの定義表を同期。フォーマッター5検査、スタブ照合、noMaya 233件に成功。Maya 2022〜2027の本体51,851件(スキップ63件を含む)で失敗0。Sphinx 371ページ、公開7件へのリンク38本を照合。HTools削除操作・比較テストは全版成功。SkinWeightKit 102件が全6版で成功。rigは2025〜2027各1,013件成功。旧3版では対応外のmlrig/mlib_bifrostを明示スキップし、mlib分を実行。Maya 2026版mlrigNodesをビルド。[公開名の対応表](docs/mlib-api-design.md#2026-12-01のメソッド名変更)。
+
+- Codex (2026-12-01 09:55〜18:55 JST): mlibメソッド名1,697定義を全件照合。優先19件、関連18件、条件付き20件、比較して現行名を維持21件。優先19件の隔離移行はMaya 2022〜2027の全498ファイル・合計51,851件（スキップ63件を含む）、失敗0。書式5検査・スタブ・Sphinxも成功。利用側の既存失敗とUndo検査の課題を区別して記録。調査報告 [REPORT.md](docs/research/mlib-method-names-20261201/REPORT.md)。mlib本体は未変更。
 
 - Codex (2026-12-01): mlibの引数名を131定義・168件で実装と照合。公開引数のフォーマッター、スタブ、Sphinx、利用側を同期。mlib b04d36b。書式5検査、noMaya 233件、Maya 2027 8,641件、利用側1,013件、AnimBar 115件、AnimStash 63件、SkinWeightKit 102件、HTools 9件を確認。全件表は docs/research/mlib-args-9h-20261130/実装した引数名一覧.md 。
 
+- Codex (2026-12-01 06:45 JST): mlib全引数の9時間調査を完了。本体5,733引数・補助14,501引数を独立照合。60定義76候補を整理し、A017を一時コピーで試験。報告・全件表は docs/research/mlib-args-9h-20261130/ 。製品変更なし。
+
 - Claude Code (2026-12-01): mlrig夜間: IrisDiaphragm(カメラの絞り羽根)を追加。絞りの段数 stop から、count 枚の羽根(支点を通るまっすぐな縁が開口の円に接する)と駆動リング(羽根のピンと放射状の溝)の行列、開口の半径・面積の比・角度・excess を求める。標準ノードのみ。setups/irisDiaphragm.py・テスト10件・docs/iris_diaphragm.rst・サンプル・tools/demo_iris_diaphragm.py。Maya 2027 の隔離mayapyで test_irisDiaphragm 10件・standard 79件・setups 866件OK、Sphinx -W 成功。検証動画384フレーム合格。コミット・プッシュ(このコミット)。
+
+- Codex (2026-11-30): mlib基底側8ファイルの244定義を列挙し、接続・スキン関係・DAG探索・ピボット等の追加改名候補6組を実装と使用例で照合。明示キーワードの集計・維持候補は docs/research/mlib-argument-names-20261130/base-methods.md。調査のみ。
+
+- Codex (2026-11-30): mlibの公開引数4件を操作別に改名し、フォーマッターのA017で定義・参照・docstringを自動補正。公開引数の命名と対象判定を共有し、checkの説明・使用側・型スタブ・引数一覧を同期。noMaya 232件、利用側1,003件成功。Maya 2027全体498ファイルのうち旧キーワード辞書を使っていた結合テスト1ファイルを修正し、同ファイルの再実行成功。引数網羅5ファイル617件とcallEachの転送も確認。未コミット。
 
 - Claude Code (2026-11-30): ユーザー指定で、mlib のテストのメソッド 1641個(235ファイル)へ、確かめる内容を書いた1行の docstring を足した(コードは変えていない。docstring を除いた AST が同じことを確認)。noMaya/test_runAll.py に、docstring の無いテストのメソッドを報告する検査を足した。cmds どうしを比べていた test_objExists_matches_maya_cmds_for_strings を mlib.objExists と比べる形に直した。AnimBar は、コピー・貼付けの右クリックのメニューのポーズ・アニメーションのファイルへの保存と復元(別の名前空間・Undo・Cancel・見つからない対象の表示)を、使い捨ての GUI で確かめる検査を guiCheck.py に足した(2022・2027 で成功。本体は変えていない)。
 
@@ -2136,3 +2146,5 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 - Codex (2026-11-30): Maya2027標準Skin Toolsを本体対応に残すユーザー指定を反映し分離案撤回。同梱ngSkinTools2 2.5/APIでレイヤー既存3テスト成功、登録解除/Undo確認。ミラー効果の保存復元欠落とsetWeightsの再評価上書きを再現。mayapyの同梱UIコールバックエラーあり、GUI未確認。詳細docs/research/mlib-scope-20261130/skin2027-compatibility.md、証拠.maya-output/mlib-skin2027-audit/。製品変更なし。
 
 - Codex (2026-11-30): Maya2027標準Skin Toolsのレイヤー保存にミラー効果・インフルエンスロックを追加。合成値への直接編集を更新前に拒否し、空のレイヤーデータは通常編集可。同梱版優先で検証。Maya2022〜2027の全498ファイルを実行: 2022=8642件、2023=8641件、2024/2025/2026/2027=8640件。2023/2024初回の版条件不備を修正し対象2ファイル再実行(199件)成功、2027同再実行198件成功。Maya標準keyReducerのUndo後評価残留(2022〜2024)は既知不一致として保持し隠していない。noMaya230件・利用側1003件成功、標準2027 GUIの11件・ma/mb保存再読込・UIのレイヤー変更Undo/Redo成功(コマンドエラー0)。Sphinx371ページ・参照・型スタブ・format_mlib --checkの5項目[OK]。ペイントの全ジェスチャー未検証、選択状態/色/全体ミラー対応はJSON保存対象外。証拠.maya-output/mlib-skin2027-fix/。mlib 946a3ecをpush済み。親参照とこの検証記録をコミット/pushする。
+
+- Codex (2026-11-30): mlibの引数名を調査。実行側203ファイル/2134定義/3940引数出現をAST列挙、既存チェック対象957def/2173引数/729名を棚卸し。weightsファイル・CVをverticesと呼ぶ箇所等の限定本文照合、公開判定の内部35def混入・命名検査の分離・check定型文の過大な保証を確認。改善案はdocs/research/mlib-argument-names-20261130/review.md。format --check全5項目[OK]。全本文の意味監査ではない。製品/公開API/チェック実装は未変更、Maya未起動、コミット/pushなし。

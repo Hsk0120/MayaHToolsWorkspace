@@ -1719,3 +1719,34 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
 検証証拠は `.maya-output/mlib-skin2027-fix/`、調査メモは `docs/research/mlib-scope-20261130/`。
 
 同日の全版回帰で、Skin Toolsとは独立した既存の版条件も訂正した。skinClusterのmultiを使うテストは2024以降へ限定。AnimCurve.reduceKeysのUndo後に接続先の評価が残るMaya標準の制限は、2022だけでなく2023/2024でも再現したため、説明と既知不一致(expectedFailure)の対象を2022〜2024へ更新した。2025〜2027ではUndo直後の復元を確認。キー自体は戻り、時刻変更で再評価すると値も戻る。独自のUndo補正は追加していない。
+
+## docstring の検査・自動修正と Literal・コードの書き方(2026-12-02)
+
+ユーザーの依頼「format mlib で docstring の挙動を厚くしたい(特に引数不足)」「更に厚く」「Literal も含めた検討」「更にフォーマッターで書き方を統一」を、
+質問の形で1つずつ決めて実装した。検討と件数はローカルの `docs/research/mlib-formatter-candidates/docstrings-2026-12-01.md`。
+
+- 道具: docstring の検査と修正を `_tools/check_mlib_docstrings.py`(`check_mlib_layout.py` から L070〜L077 の docstring の部品も移した)、
+  コードの書き方を `_tools/check_mlib_code.py` に置いた。どちらも `check_mlib_layout.py` が読み込み、`--check` が検査し、
+  `--format`(`--check` を付けない `format_mlib.bat`)が直してから検査する。mlib 全体の名前とクラスの親子を `build_context` が1回読んで渡す。
+- 範囲: docstring の新しい決まりは公開の def(`core/`・`_` で始まるモジュール・テスト・ツールの外の、公開の関数と公開のクラスの公開のメソッドと `__init__`)。
+  `Args:` の名前と並び(L076)は、これまでどおり非公開の def も見る。
+- docstring(自動で直すもの):
+  - 足りない `Args:` の行: 引数の表の決まり文句 → 上書き元の同じ引数の行 → `TODO説明を書く。既定はX。` の順(L076)。引数があるのに `Args:` が無い公開の def も報告する
+    (以前は見出しが無いと見逃していた)。名前を変えた引数は行の名前だけを直す。
+  - docstring が無い公開の def: 上書きなら上書き元の docstring を写し(足りない引数の行も同じ回に補う)、それ以外は雛形(L077)。
+  - `Returns:`・`Yields:` を本文に合わせる(L078)、本文で直接 raise する型を `Raises:` へ足す(L079)、1行目は1文(L111、118件を分けた)、
+    property は「型: 説明。」(L082、35個を書き換え。言い直しだけの説明は消す)。
+  - `TODO` が残っていたら `[NG]`(L077。以前は情報)。
+- docstring(検査だけ): `Raises:` の説明は条件で書く(L112)、`TypeError` の文言と型(L113)、Examples の呼び出し(L114)、参照先(L115)、
+  None を返す道と型(L116)、選べる値は `Literal`(L117)、`Literal` と本体の選択肢の tuple(L118)、公開クラスの使用例(L119)。
+- Literal: 選べる値が決まった `str` の引数を `Literal[...]` にした(実行で受ける別名・大文字も並べる。ミラーの面の `"Yz"` のような大文字・小文字の混在は並べず説明に書く)。
+  `unit`・`timeUnit` は引数の表の `type` で決め(`check_mlib_arguments.py --fix` が全体を書き換える)、表の型が `str` の名前(`kind` など)は
+  文字列だけの `Literal` も同じ型とみなす(`same_type`。A010 も `Literal` の中の既定値を認める)。引数の網羅テスト(`support/argumentTable.py`)は、
+  選べる値を `Literal` の型から読む。型スタブは docstring の `Literal` をそのまま注釈にする。
+- 公開クラスの使用例: 例外クラスを除く約155個のクラスに `Examples:` と `>>>` を書いた(Maya では実行していない。L114・L115 が名前とキーワードを確かめる)。
+- コードの書き方(L120〜L126): `__repr__` は `type(self).__name__`(L120)、mlib の関数へ True・False を位置で渡さない(L121。呼ぶ先を名前で決めるので、
+  `self.`・`cls.`・`super().`・モジュール直下の関数・mlib のモジュールだけを見る。OpenMaya の同じ名前のメソッドは書き換えない)、
+  キーワード引数を署名の順に(L122)、`isinstance` の型の並び(L123)、数値・bool の入力の検査は補助関数(L124。`util._require_number` を足し、
+  `numbers.Real` に揃えた。例外の型は変えず、文言は補助関数の決まった形になった)、使われていない非公開の名前(L125)、本体の TODO・FIXME のコメント(L126)。
+- Maya 不要のテスト: `noMaya/test_checkMlibDocstrings.py`・`test_checkMlibCode.py` を足した。`curveFit.py`・`dampedSpring.py` が `util` を相対 import するようになったので、
+  それを単体で読み込むテストは仮のパッケージへ `util.py` と一緒に読み込む形にした。
