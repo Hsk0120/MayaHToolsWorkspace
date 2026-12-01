@@ -91,7 +91,7 @@ def readFile(path):
 class _Grid(object):
     """ファイルに書いた点から、最も近い点を探すための一様な格子。
 
-    メッシュの頂点の最近傍は mlib の ``Mesh.getClosestVertices`` を使う。ファイルの点はメッシュではないため、
+    メッシュの頂点の最近傍は mlib の ``Mesh.getClosestVertexIndices`` を使う。ファイルの点はメッシュではないため、
     この格子で探す。
     """
 
@@ -259,7 +259,7 @@ def previewCorrespondence(source, target, method, maxDistance):
             raise ValueError("Vertex counts differ")
         indices = vertices
     else:
-        indices = source.mesh.getClosestVertices([target_points[v] for v in vertices], worldSpace=True)
+        indices = source.mesh.getClosestVertexIndices([target_points[v] for v in vertices], worldSpace=True)
     result = []
     for vertex, index in zip(vertices, indices):
         distance = (target_points[vertex] - source_points[index]).length()
@@ -297,7 +297,7 @@ def copyFromMesh(source, target):
     source_rows = weights_module.readRows(source_skin, source_influences, list(range(source.mesh.getNumVertices())))
     vertices = target.editVertices()
     points = target.mesh.getPoints(worldSpace=True)
-    closest = source.mesh.getClosestVertices([points[vertex] for vertex in vertices], worldSpace=True)
+    closest = source.mesh.getClosestVertexIndices([points[vertex] for vertex in vertices], worldSpace=True)
     locked = influences_module.lockedFlags(skin, influences)
     current = weights_module.readRows(skin, influences, vertices)
     written = []

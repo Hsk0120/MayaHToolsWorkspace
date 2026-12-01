@@ -16,10 +16,10 @@ from skinWeightKit.core import (blend, cleanup, deformers, hold, influences, pai
                                 shells, skin, smoothing, symmetry, target, transfer, weights)
 
 
-def _weights(skin_name, vertex):
+def _weights(skin_name, vertex, geometry=None):
     """頂点の {インフルエンスの名前: 値} を cmds で読む。"""
     names = cmds.skinCluster(skin_name, query=True, influence=True)
-    values = cmds.skinPercent(skin_name, "{}.vtx[{}]".format(_mesh(skin_name), vertex), query=True, value=True)
+    values = cmds.skinPercent(skin_name, "{}.vtx[{}]".format(geometry or _mesh(skin_name), vertex), query=True, value=True)
     return dict(zip(names, values))
 
 
@@ -686,7 +686,12 @@ class TransferTest(_Case):
         cmds.skinPercent(skin, direct + ".vtx[25:49]", transformValue=[(moving, 0.0), (fixed, 1.0)])
         wrap = cmds.deformer(wrapped, type="proximityWrap")[0]
         shape = cmds.listRelatives(cage, shapes=True, noIntermediate=True, fullPath=True)[0]
-        cmds.proximityWrap(wrap, edit=True, addDrivers=[shape])
+        if hasattr(cmds, "proximityWrap"):
+            cmds.proximityWrap(wrap, edit=True, addDrivers=[shape])
+        else:
+            # Maya 2022・2023では同梱のノード編集モジュールでドライバーを接続する。
+            from maya.internal.nodes.proximitywrap.node_interface import NodeInterface
+            NodeInterface(wrap).addDriver(shape)
         cmds.select(direct, wrapped)
         pair = target.selectedMeshPair()
         self.assertEqual(transfer.compareCageOutput(*pair), [])
@@ -1098,14 +1103,15 @@ class MoreToolsTest(_Case):
         selected = self.select_vertices(20, 21)
         components = [f"{self.geo}.vtx[{i}]" for i in (19, 20, 21, 22)]
         before = [cmds.pointPosition(v, world=True) for v in components]
-        skin_rows = [_weights(self.skin, i) for i in (19, 20, 21, 22)]
+        # 後段にclusterを足すとskinClusterの出力先が中間Shapeになる版でも、同じ表示メッシュを照会する。
+        skin_rows = [_weights(self.skin, i, self.geo) for i in (19, 20, 21, 22)]
         cluster, handle = deformers.clusterFromInfluence(selected, self.joints[1])
         cmds.move(2, 0, 0, handle, relative=True, worldSpace=True)
         for component, point, weight in zip(components, before, (0, 0.25, 0.75, 0)):
             actual = cmds.pointPosition(component, world=True)
             for a, b in zip(actual, (point[0] + 2 * weight, point[1], point[2])):
                 self.assertAlmostEqual(a, b, places=5, msg=component)
-        self.assertEqual(skin_rows, [_weights(self.skin, i) for i in (19, 20, 21, 22)])
+        self.assertEqual(skin_rows, [_weights(self.skin, i, self.geo) for i in (19, 20, 21, 22)])
         cmds.undo()
         cmds.undo()
         self.assertFalse(cmds.objExists(cluster))

@@ -123,16 +123,16 @@ class ApiMethodsTest(unittest.TestCase):
         self.assertEqual(array.getElement(3).getName(full=True), node.getName() + ".values[3]")
         ca = cy.Node(node.getName()).plug("values")
         # mlib は要素の Plug を返す。論理番号は getIndex() で取る。
-        self.assertEqual(array.getNextAvailable().getIndex(), ca.nextAvailable())
+        self.assertEqual(array.getNextAvailableElement().getIndex(), ca.nextAvailable())
         src = Node(cmds.createNode("network")).addAttr("value")
         src.connectTo(array[3])
         array[1].set(0)
         array[1].setLocked(True)
         for start in (-1, 0, 1, 4):
-            self.assertEqual(array.getNextAvailable(start).getIndex(), ca.nextAvailable(start))
+            self.assertEqual(array.getNextAvailableElement(start).getIndex(), ca.nextAvailable(start))
         # 開始番号より小さい既存要素があっても、接続済み番号を避ける仕様を検証する。
-        self.assertEqual(array.getNextAvailable(3).getIndex(), 4)
-        self.assertEqual(array.getNextAvailable(0).getName(), ca.nextAvailable(0, asPlug=True).name())
+        self.assertEqual(array.getNextAvailableElement(3).getIndex(), 4)
+        self.assertEqual(array.getNextAvailableElement(0).getName(), ca.nextAvailable(0, asPlug=True).name())
         messages = node.addAttr("links", at="message", multi=True)
         # 未作成の要素も参照を返すが、参照の取得だけでは要素を作らない。
         self.assertEqual(messages.getElement(0).getName(), node.getName() + ".links[0]")

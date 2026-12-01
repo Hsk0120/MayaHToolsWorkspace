@@ -38,12 +38,12 @@ def _main():
     # 初期化済みGUIで呼ばれた場合、この呼出が失敗し、シーン操作に進まない。
     maya.standalone.initialize(name='python')
     try:
+        from maya import cmds
         files=[]
         rig='mlrig/__tests__/inMaya/'
         if args.suite in ('all','matrix-plugins'):
             files.append(rig+'unit/root/test_backends_matrix.py')
         if args.suite in ('all','mlib'):
-            from maya import cmds
             # 2022のこの環境ではFBX .modがない。テストプロセスだけ絶対パスでロードする。
             plugin=Path(sys.executable).resolve().parents[1]/'plug-ins/fbx/plug-ins/fbxmaya.mll'
             if plugin.is_file() and not cmds.pluginInfo('fbxmaya',q=True,loaded=True):
@@ -73,6 +73,13 @@ def _main():
                 'unit/root/test_followLayer', 'unit/root/test_secondaryLayer', 'unit/root/test_splineRig',
                 'integration/test_workflow_stretch', 'integration/test_workflow_controls')]
         suite=unittest.TestSuite()
+        maya_version = int(cmds.about(apiVersion=True)) // 10000
+        if maya_version < 2025 and args.suite != 'mlib':
+            # mlrig・mlib_bifrost の対応は2025以降。mlib単体の検査は旧版でも実行する。
+            def unsupported_rig_suite():
+                raise unittest.SkipTest(f"mlrig・mlib_bifrostはMaya 2025以降に対応 (実行版: {maya_version})")
+            suite.addTest(unittest.FunctionTestCase(unsupported_rig_suite))
+            files = [file for file in files if file.startswith('mlib/')]
         for index,file in enumerate(files):
             spec=importlib.util.spec_from_file_location('rig_test_'+str(index),ROOT/'maya/inhouse'/file)
             module=importlib.util.module_from_spec(spec)

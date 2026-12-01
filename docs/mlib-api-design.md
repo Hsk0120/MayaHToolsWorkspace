@@ -5,6 +5,22 @@
 今後のAPI追加・変更では、**Mayaへ問い合わせる操作はメソッド、保持する値はプロパティ**を基本とする。
 実装・docstring・使用例を同じ基準に揃える。
 
+## 2026-12-01のメソッド名変更
+
+呼び出し側では次の7件を新名へ変更する。引数と戻り値は従来どおり。
+
+| クラス | 旧名 | 新名 |
+|---|---|---|
+| Mesh | `getClosestVertices` | `getClosestVertexIndices` |
+| MultiPlug | `getNextAvailable` | `getNextAvailableElement` |
+| NurbsSurface | `isPointInTrimmedRegion` | `isParamTrimmedAway` |
+| Matrix | `hasNonUniformScale` | `hasNonUniformScaleOrShear` |
+| Plugin | `removeUnknown` | `removeUnknownPluginRecords` |
+| Node | `setDgTimingEnabled` | `setGlobalDgTimingEnabled` |
+| Node | `setDgTimer` | `setNodeDgTimingEnabled` |
+
+`NurbsSurface.isParamTrimmedAway(u, v)` は指定パラメーターがトリムで切り落とされた領域にあれば真を返す。OpenMayaを直接呼ぶ箇所では、引き続き `MFnNurbsSurface.isPointInTrimmedRegion` を使う。
+
 ## 2026-11-19の未対応候補に限る例外
 
 ユーザーの採否回答A〜Fにより、以下の範囲を検証・実装対象とする。実装済み・動作保証とは扱わず、

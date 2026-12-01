@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Codex (2026-12-01 23:29 JST): mlibの優先19メソッドを改名(公開7・内部12)。利用側3ファイル・型スタブ・文書・フォーマッターの定義表を同期。フォーマッター5検査、スタブ照合、noMaya 233件に成功。Maya 2022〜2027の本体51,851件(スキップ63件を含む)で失敗0。Sphinx 371ページ、公開7件へのリンク38本を照合。HTools削除操作・比較テストは全版成功。SkinWeightKit 102件が全6版で成功。rigは2025〜2027各1,013件成功。旧3版では対応外のmlrig/mlib_bifrostを明示スキップし、mlib分を実行。Maya 2026版mlrigNodesをビルド。[公開名の対応表](docs/mlib-api-design.md#2026-12-01のメソッド名変更)。
+
 - Codex (2026-12-01): mlibの引数名を131定義・168件で実装と照合。公開引数のフォーマッター、スタブ、Sphinx、利用側を同期。mlib b04d36b。書式5検査、noMaya 233件、Maya 2027 8,641件、利用側1,013件、AnimBar 115件、AnimStash 63件、SkinWeightKit 102件、HTools 9件を確認。全件表は docs/research/mlib-args-9h-20261130/実装した引数名一覧.md 。
 
 - Claude Code (2026-12-01): mlrig夜間: IrisDiaphragm(カメラの絞り羽根)を追加。絞りの段数 stop から、count 枚の羽根(支点を通るまっすぐな縁が開口の円に接する)と駆動リング(羽根のピンと放射状の溝)の行列、開口の半径・面積の比・角度・excess を求める。標準ノードのみ。setups/irisDiaphragm.py・テスト10件・docs/iris_diaphragm.rst・サンプル・tools/demo_iris_diaphragm.py。Maya 2027 の隔離mayapyで test_irisDiaphragm 10件・standard 79件・setups 866件OK、Sphinx -W 成功。検証動画384フレーム合格。コミット・プッシュ(このコミット)。

@@ -187,7 +187,7 @@ softness0は通常の到達距離制限として扱います。FK/Lowでは出�
 C++版のビルドはリポジトリルートで実行します。
 
 ```powershell
-& 'C:/Program Files/Autodesk/Maya2027/bin/mayapy.exe' tools/build_maya_plugin.py maya/inhouse/mlrig/cpp --versions 2025 2027
+& 'C:/Program Files/Autodesk/Maya2027/bin/mayapy.exe' tools/build_maya_plugin.py maya/inhouse/mlrig/cpp --versions 2025 2026 2027
 ```
 
 専用ノードは `mlrigSoftIK`、バイナリは `release/plug-ins/windows/<年>/mlrigNodes.mll`

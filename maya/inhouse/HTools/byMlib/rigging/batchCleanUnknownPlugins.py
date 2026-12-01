@@ -72,7 +72,7 @@ def _remove_target_unknown_plugins(target_plugins, remove_all_unknown=False):
     failed = []
     for plugin_name in to_remove:
         try:
-            mlib.Plugin.removeUnknown(plugin_name)
+            mlib.Plugin.removeUnknownPluginRecords(plugin_name)
             removed.append(plugin_name)
         except Exception as exc:
             failed.append((plugin_name, str(exc)))
