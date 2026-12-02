@@ -169,6 +169,7 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 
 
+
 | Codex | 2026-10-11 | 配布方式の相談（README・起動バッチ・submoduleの参照のみ） | SourceTreeとGit不要の配布・更新方式を比較。 |
 | Codex | 2026-10-09 | mlib判定の衝突名・省略入口 | 衝突しない59入口とSphinxは実装・検証完了。source/type/root/element/loaded/new/currentの既存意味を変えるか、ユーザーの回答待ち。既存入口は保持中。 |
 
@@ -201,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 - [x] 拡張の先行import: 初期化中のパッケージを未対応として確定しない。mlib_bifrostを先にimportするとMLIB_EXTENSION_API未定義の段階でskippedになることをMaya2027で再現。初期化完了後の登録経路とimport順のテストを追加する。宣言の順序変更だけでなく再入・二重importも防ぐ。
 
 ## 完了履歴
+
+- Claude Code (2026-12-02): ユーザー指定で、mlib 本体の全 def(約2,177個)の docstring を実装と突き合わせて直した(約136ファイル。コードは変えていない)。使用例を Maya で実行する `__tests__/inMaya/integration/test_workflow_docExamples.py` を足した(2022・2027 で全件通過)。不具合の疑い25件は質問の形で決めて直した(check の通常の経路・insertInput の unlock・mlib.ls の値のフラグ・L127 など)。一覧はローカルの `docs/research/mlib-formatter-candidates/suspected-bugs-2026-12-02.md`。経緯は `docs/mlib-api-design.md` の「全 docstring の見直しと使用例のテスト(2026-12-02)」。
 
 - Claude Code (2026-12-02): mlrig夜間: DoubleWishbone(ダブルウィッシュボーン式サスペンション)を追加。車輪の上下動 travel から、ロワアーム・アッパーアーム・ナックルの行列、キャンバーの変化・横への動き・excess・linkExcess(組み立てられないときの過不足)を求める。標準ノードのみ。setups/doubleWishbone.py・テスト12件・docs/double_wishbone.rst・サンプル・tools/demo_double_wishbone.py。Maya 2027 の隔離mayapyで test_doubleWishbone 12件OK、setups 878件OK、standard 79件OK。Sphinx -W 成功。検証動画は612フレーム合格、Drive の Maya検証動画/mlrig-nightly へ保存。コミット・プッシュ(このコミット)。
 

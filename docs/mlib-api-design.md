@@ -1750,3 +1750,38 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
   `numbers.Real` に揃えた。例外の型は変えず、文言は補助関数の決まった形になった)、使われていない非公開の名前(L125)、本体の TODO・FIXME のコメント(L126)。
 - Maya 不要のテスト: `noMaya/test_checkMlibDocstrings.py`・`test_checkMlibCode.py` を足した。`curveFit.py`・`dampedSpring.py` が `util` を相対 import するようになったので、
   それを単体で読み込むテストは仮のパッケージへ `util.py` と一緒に読み込む形にした。
+
+## 全 docstring の見直しと使用例のテスト(2026-12-02)
+
+ユーザー指定により、mlib 本体の公開・非公開の全 def(約2,177個)の docstring を実装と突き合わせて直した。決めたことは次のとおり。
+
+- 範囲は公開と非公開の全部。直すのは docstring だけで、コードは変えない(docstring を除いた AST が HEAD と同じことを全ファイルで確かめた)。
+- 実装の方が誤りらしいもの(不具合の疑い)も、docstring を今の動きに合わせて書く。疑いはローカルの
+  `docs/research/mlib-formatter-candidates/suspected-bugs-2026-12-02.md` に25件(うち軽微3件)を残し、直すかどうかは1件ずつ決める。
+- 進め方: ファイルを21組に分けて読み比べと直しを行い、直した箇所を別の組み合わせで検証した(直しの誤りは3件見つかり直した:
+  `createCache` の Raises の条件、`fastWrite.set_attr` の NotImplementedError の条件、`ls` の Raises に足した起きない ValueError。
+  ほかに `Double3Plug.set` の本文と `DagPose.merge` 系の Raises を検証で直した)。
+- 主な直し: `Raises:` の型と条件(いちばん多い)、`Returns:` の型(`Joints` で返すもの・None を返す道)、古い引数名の説明、
+  `check` が fast の経路だけで効くもの、計算ノード22クラスの決まり文句(`node.getPlug("<アトリビュート名>")` の形に一般化)、壊れたインラインリテラル。
+- 使用例のテスト: `__tests__/inMaya/integration/test_workflow_docExamples.py` が全 docstring の `>>>`・`...` の行を集め、
+  例ごとに決まったシーンを作り直してから `mlib`・`cmds`・`om2` の名前で実行する(Maya 2022・2027 で全件通過)。
+  シーンは Maya の既定の名前で作る: `pCube1`・`pSphere1`・`pCylinder1`(`joint1`→`joint2`→`joint3` に `skinCluster1` でバインド)・
+  `curve1`・`nurbsCircle1`・`nurbsPlane1`・`locator1`・`group1`・`multiplyDivide1`・`plusMinusAverage1`。
+  シーンに無いもの(ファイル・GUI など)が要る例は、最初の `>>>` の行の末尾に `# doctest: +SKIP` を書いて実行しない。
+
+### 不具合の疑いの直し(2026-12-02)
+
+見直しで見つかった25件を、質問の形で1件ずつ決めて直した(決めた内容はローカルの `suspected-bugs-2026-12-02.md` の末尾)。
+- `check=True` は通常(cmds)の経路でも書き込めるかを確かめる: `DrivenKey.setKey`・`Keyframe(s).setValue`・BlendShape の `setTargetWeights`(頂点マスク)・`setTargetDeltas`・`resetTargetVertices`(書き始める前にまとめて)・`Shape.scaleGeometry` の NURBS サーフェス。BlendShape の有限な値の検査はベースと同じく `check=True` のときだけ。
+  なお `DagNode.setColor`・`setDisplayType` の `check` は fast のときだけで、通常の経路は途中で失敗したら Undo のチャンクで元に戻すので、このままにした。
+- 内部の引数 `_writable_checked` は `_skip_writable_check` に改名した(動きは同じ)。
+- `Plug.insertInput(unlock=False)` を足した(True なら自身と間のノードの入力のロックを一時的に外して接続し、ロックし直す)。
+- 複数形の `in` は要素へ変換できない値で False、`remove`・`index` は ValueError、`count` は 0。
+- `SkinCluster.redistributeWeights` はロックしたインフルエンスの列を保ち、移す元・先がロックされていれば RuntimeError。全頂点を計算して確かめてから書くので、途中の頂点で失敗しても(合計0の ValueError を含む)前の頂点は書かない。
+- `Transform.getShape` は削除済みのノードで基底と同じ RuntimeError(シェイプが無いだけなら None)。
+- `Matrix` の成分から作る経路は全成分を先に確かめる(速度は同等以上)。`Transformation.inverseScale` は代入で0の成分を ValueError(Maya は inverseScale を 1e-12 より小さくしないので、`getTransformation` はこれで止まらない)。
+- `NurbsCurve.getLength`・`getCollocatedCVGroups` の tolerance は `_checked_tolerance`。
+- `mlib.ls`: `nodeTypes` は型名の `list[str]`、`uuid`・`showType`・`showNamespace` は `(対象, 値)` の組の list(対象は Node・Plug・Component)。2つ以上の同時指定は ValueError、bool 以外は TypeError。
+- `BlendShape.setTargetsData` はデータと folders の形を書く前に確かめ、ValueError にする。
+- 例外の文言の古い引数名(each・vertices・vacant)を直し、L127(例外の文言の `名前=` が署名にも公開の呼び出し元にも無い)を足した。`**kwargs` で受ける関数と `識別子(...)` の中は対象外。
+- `copyDeformerWeightsTo` が書き込み先を返すのは、別のデフォーマーへ書く操作なので「書き換えるメソッドは値を返さない」の対象外とする。
