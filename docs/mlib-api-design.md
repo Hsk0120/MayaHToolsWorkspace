@@ -1785,3 +1785,13 @@ bool を位置で受ける引数が `worldSpace`・`state` のほかに約40個�
 - `BlendShape.setTargetsData` はデータと folders の形を書く前に確かめ、ValueError にする。
 - 例外の文言の古い引数名(each・vertices・vacant)を直し、L127(例外の文言の `名前=` が署名にも公開の呼び出し元にも無い)を足した。`**kwargs` で受ける関数と `識別子(...)` の中は対象外。
 - `copyDeformerWeightsTo` が書き込み先を返すのは、別のデフォーマーへ書く操作なので「書き換えるメソッドは値を返さない」の対象外とする。
+
+## xform のマトリクスのデータ(XformMatrix・XformMatrixPlug、2026-12-02)
+
+ユーザー指定により、Maya が matrix のアトリビュートに保存する「xform のデータ」(`MFnMatrixData.isTransformation()`)を読み書きできるようにした。調査はローカルの `docs/research/mlib-xform-matrix-2026-12-02.md`。
+- xform のデータは37個の値(scale・rotate(rad)・rotateOrder・translate・shear・ピボット4種・rotateAxis と jointOrient のクォータニオン(x y z w)・親のスケールの逆数・segmentScaleCompensate)。OpenMaya の `MTransformationMatrix` からは jointOrient 以降が読めないため、`MPlug.getSetAttrCmds()` の文字列から読み、`cmds.setAttr(plug, "xform", ..., type="matrix")` で書く(Undo 1回、単位の設定によらず内部単位)。
+- 値の型 `XformMatrix`(`maths/xformMatrix.py`)は親を持たない(`Transformation` も `MTransformationMatrix` も継承しない)。継承すると `inverseScale` の意味(Transformation は打ち消しに効く値、xform は親のスケールそのもの+segmentScaleCompensate)が親子で変わるため、完全に別のクラスにした。プロパティは Maya のアトリビュート名に揃え、合成は `matrix`、変換は `asTransformation()` とコンストラクターの `value`。`Transformation` は変えていない。
+- `XformMatrixPlug`(`MatrixPlug` の派生)は、transform の派生と dagPose の `xformMatrix` でだけ選ぶ(Maya で xformMatrix を持つのはこの2つだけ)。`getType()` は Maya と同じ `"matrix"`。`get()` の既定は `XformMatrix`(`xform=False` なら Matrix。基底と既定値が違うので許可表に理由を書いた)。
+- `MatrixPlug.get(xform=True)` はどのマトリクスのプラグでも `XformMatrix` を返す(`addAttr(dataType="matrix")` は xform を持てる。`attributeType="matrix"` は持てず、xform で書くと Maya が合成する)。ふつうのマトリクスは分解して返す。`set()` は `XformMatrix` を xform のまま書き、`fast=True` は NotImplementedError。
+- 入力の接続がある要素は接続元をたどって読む。値の無い要素は None。JSON は Maya の並びの37個のまま保存する(往復で値が変わらないため)。
+- dagPose の restore はロック・コンストレイントがあると戻さないこと、スキンが使うのは skinCluster の bindPreMatrix であることを docstring に書いた。
