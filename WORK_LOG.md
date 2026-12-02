@@ -203,6 +203,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Claude Code (2026-12-02): ユーザー指定で、一部のメンバーだけをバインドポーズへ戻す `DagPose.restore(members=)`・`SkinCluster.restoreBindPose(members=)` を mlib に足した。
+
 - Claude Code (2026-12-02): ユーザー指定で、mlib に xform のマトリクスのデータを読み書きする `XformMatrix`(親を持たない値のクラス)・`XformMatrixPlug`・`MatrixPlug.get(xform=True)` を足した。経緯は `docs/mlib-api-design.md` の「xform のマトリクスのデータ」。
 
 - Claude Code (2026-12-02): ユーザー指定で、mlib 本体の全 def(約2,177個)の docstring を実装と突き合わせて直した(約136ファイル。コードは変えていない)。使用例を Maya で実行する `__tests__/inMaya/integration/test_workflow_docExamples.py` を足した(2022・2027 で全件通過)。不具合の疑い25件は質問の形で決めて直した(check の通常の経路・insertInput の unlock・mlib.ls の値のフラグ・L127 など)。一覧はローカルの `docs/research/mlib-formatter-candidates/suspected-bugs-2026-12-02.md`。経緯は `docs/mlib-api-design.md` の「全 docstring の見直しと使用例のテスト(2026-12-02)」。
