@@ -203,6 +203,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 
 ## 完了履歴
 
+- Claude Code (2026-12-03): mlrig夜間: TieRodSteering(ラックとタイロッドの舵とバンプステア)を追加。ラックの横の動き rack と車輪の上下動 travel・横への動き scrub から、タイロッドに引かれて回るナックルの舵の角度(steerAngle)、上下動だけで舵が変わる量(bumpSteer)、ナックル・タイロッド・両端の行列、rackLimit の rackExcess、届かない・余るときの excess を求める。標準ノードのみ。setups/tieRodSteering.py・テスト13件・docs/tie_rod_steering.rst・サンプル・tools/demo_tie_rod_steering.py。Maya 2027 の隔離mayapyで test_tieRodSteering 13件OK、setups 891件OK、standard 79件OK、Sphinx -W 成功。検証動画は684フレーム合格。コミット・プッシュ(このコミット)。
+
 - Claude Code (2026-12-02): ユーザー指定で、一部のメンバーだけをバインドポーズへ戻す `DagPose.restore(members=)`・`SkinCluster.restoreBindPose(members=)` を mlib に足した。
 
 - Claude Code (2026-12-02): ユーザー指定で、mlib に xform のマトリクスのデータを読み書きする `XformMatrix`(親を持たない値のクラス)・`XformMatrixPlug`・`MatrixPlug.get(xform=True)` を足した。経緯は `docs/mlib-api-design.md` の「xform のマトリクスのデータ」。

@@ -83,6 +83,7 @@ from .beltDrive import BeltDrive
 from .macPhersonStrut import MacPhersonStrut
 from .irisDiaphragm import IrisDiaphragm
 from .doubleWishbone import DoubleWishbone
+from .tieRodSteering import TieRodSteering
 from .comboWeight import ComboWeight
 from .rootDirectionLimit import RootDirectionLimit
 from .softIK import SoftIK
@@ -192,6 +193,7 @@ __all__ = [
     "MacPhersonStrut",
     "IrisDiaphragm",
     "DoubleWishbone",
+    "TieRodSteering",
     "ComboWeight",
     "RootDirectionLimit",
     "SoftIK",

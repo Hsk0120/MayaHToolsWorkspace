@@ -125,6 +125,9 @@
    * - DoubleWishbone - upper arm, lower arm and knuckle
      - container
      - containerの ``travel`` (車輪の上下動)を変えると、ロワアーム(緑)とアッパーアーム(緑)が支点のまわりに回り、ナックル(緑)が両方のボールジョイントをつないだまま傾く( ``camber`` )。 ``bump`` ・ ``droop`` (既定1.5)の外は端で止まり ``excess`` に超えた量が出る。
+   * - TieRodSteering - rack, tie rod and steering arm
+     - container
+     - containerの ``rack`` (ラックの動き)を変えると、タイロッド(緑)がステアリングアームを押し引きして、ナックル(緑)がキングピン軸のまわりに回る( ``steerAngle`` )。 ``travel`` (車輪の上下動)を変えると、ラックを動かさなくても舵が変わる( ``bumpSteer`` )。 ``rackLimit`` (既定1)の外は端で止まり ``rackExcess`` に超えた量が出る。
    * - CableSag - hanging cable between two posts
      - 右の留め具のlocator
      - ``translateX`` で左へ近づけるほど、2本の柱の間のケーブルの9点(緑)が深く垂れ、containerの ``length`` (既定9.6)以上離すと一直線に張る。

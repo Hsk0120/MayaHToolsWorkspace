@@ -121,6 +121,7 @@ C++・Bifrostは明示選択する比較検証用バックエンドです。
    macpherson_strut
    iris_diaphragm
    double_wishbone
+   tie_rod_steering
    chain_net
    cable_sag
    leaf_joints

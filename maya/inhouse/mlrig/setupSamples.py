@@ -78,6 +78,7 @@ class SetupSamples:
         ("macPhersonStrut", "MacPhersonStrut - lower arm, strut and knuckle"),
         ("irisDiaphragm", "IrisDiaphragm - six aperture blades and the ring"),
         ("doubleWishbone", "DoubleWishbone - upper arm, lower arm and knuckle"),
+        ("tieRodSteering", "TieRodSteering - rack, tie rod and steering arm"),
         ("cableSag", "CableSag - hanging cable between two posts"),
         ("rotationMinimizingFrames", "RotationMinimizingFrames - points"),
         ("rotationMinimizingFramesCurve", "RotationMinimizingFrames - curve"),
@@ -704,6 +705,24 @@ class SetupSamples:
         _output(name + "_upperArmOut", root, owner + ".upperArmMatrix", ((3.0, 0.0, 0.0),))
         _output(name + "_knuckleOut", root, owner + ".knuckleMatrix",
                 ((rest["upperJointX"] - 4.0, rest["upperJointY"], 0.0), (1.5, 1.5, 0.0)))
+        return setup, setup.container
+
+    @classmethod
+    def _tieRodSteering(cls, name, root):
+        """ナックル(緑、先の子jointがステアリングアームの先と車輪の向き)・タイロッド(緑、先の子jointが外側の端)・
+        ラックの端(緑)。containerの ``rack`` (ラックの動き)を変えるとタイロッドがアームを押し引きしてナックルが
+        キングピン軸のまわりに回り(``steerAngle``)、 ``travel`` (車輪の上下動)を変えるとラックを動かさなくても舵が
+        変わる(``bumpSteer``)。 ``rackLimit`` の外は端で止まり ``rackExcess`` に超えた量が出る。"""
+        from .setups import TieRodSteering
+
+        base = _transform(name + "_base", root, translate=(0, 6, 0))
+        setup = TieRodSteering.create(base, armX=0.0, armZ=1.5, armHeight=0.0, rackX=-4.0, rackY=0.5, rackZ=1.5,
+                                      rackLimit=1.0, name=name)
+        owner = str(setup.container)
+        length = TieRodSteering.restLength(0.0, 1.5, 0.0, -4.0, 0.5, 1.5)
+        _output(name + "_knuckleOut", root, owner + ".knuckleMatrix", ((0.0, 0.0, 1.5), (2.0, 0.0, 0.0)))
+        _output(name + "_tieRodOut", root, owner + ".tieRodMatrix", ((length, 0.0, 0.0),))
+        _output(name + "_innerOut", root, owner + ".innerMatrix")
         return setup, setup.container
 
     @classmethod
