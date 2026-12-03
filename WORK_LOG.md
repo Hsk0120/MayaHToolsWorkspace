@@ -202,6 +202,7 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 - [x] 拡張の先行import: 初期化中のパッケージを未対応として確定しない。mlib_bifrostを先にimportするとMLIB_EXTENSION_API未定義の段階でskippedになることをMaya2027で再現。初期化完了後の登録経路とimport順のテストを追加する。宣言の順序変更だけでなく再入・二重importも防ぐ。
 
 ## 完了履歴
+- Claude Code (2026-12-03): ユーザー指定で、mGear・MetaHumanのシーンを.maで保存して特殊なアトリビュートを洗い出し、mlibで4つ直した: dagPose.worldMatrixの書き込み(名前でなくwritableで判定)、meshの頂点(vrts)の読み取り(子では0になるので親をcmdsで読む)、nurbsCurveのデータの値のクラス `NurbsCurveData`・`NurbsCurvePlug`(コンポーネントタグも保持)、cmdsでも読めないデータ型を日本語のNotImplementedErrorに。経緯は `docs/mlib-api-design.md`。
 - Claude Code (2026-12-03): ユーザー指定で、アニメーション中のリグを一時的にバインドポーズへ戻す `DagPose.restore(unlock=, suspend=)`・`SkinCluster.restoreBindPose(unlock=, suspend=)` と、元へ戻す `DagPose.resume()` を mlib に足した。入力の接続とikBlendを外してdagPoseに記録する(Blockingだけでは一般のノードとIKを止められないことを確かめた)。mGear 5 biped・MetaHuman(頭と体)の全身アニメーションで、並列評価とDGの両方で戻せることを確認。リファレンスのノードの xformMatrix を読めなかった不具合も直した。経緯は `docs/mlib-api-design.md`。
 
 - Claude Code (2026-12-03): mlrig夜間: TieRodSteering(ラックとタイロッドの舵とバンプステア)を追加。ラックの横の動き rack と車輪の上下動 travel・横への動き scrub から、タイロッドに引かれて回るナックルの舵の角度(steerAngle)、上下動だけで舵が変わる量(bumpSteer)、ナックル・タイロッド・両端の行列、rackLimit の rackExcess、届かない・余るときの excess を求める。標準ノードのみ。setups/tieRodSteering.py・テスト13件・docs/tie_rod_steering.rst・サンプル・tools/demo_tie_rod_steering.py。Maya 2027 の隔離mayapyで test_tieRodSteering 13件OK、setups 891件OK、standard 79件OK、Sphinx -W 成功。検証動画は684フレーム合格。コミット・プッシュ(このコミット)。
