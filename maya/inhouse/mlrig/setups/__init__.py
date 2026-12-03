@@ -84,6 +84,7 @@ from .macPhersonStrut import MacPhersonStrut
 from .irisDiaphragm import IrisDiaphragm
 from .doubleWishbone import DoubleWishbone
 from .tieRodSteering import TieRodSteering
+from .antiRollBar import AntiRollBar
 from .comboWeight import ComboWeight
 from .rootDirectionLimit import RootDirectionLimit
 from .softIK import SoftIK
@@ -194,6 +195,7 @@ __all__ = [
     "IrisDiaphragm",
     "DoubleWishbone",
     "TieRodSteering",
+    "AntiRollBar",
     "ComboWeight",
     "RootDirectionLimit",
     "SoftIK",

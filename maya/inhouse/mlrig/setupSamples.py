@@ -79,6 +79,7 @@ class SetupSamples:
         ("irisDiaphragm", "IrisDiaphragm - six aperture blades and the ring"),
         ("doubleWishbone", "DoubleWishbone - upper arm, lower arm and knuckle"),
         ("tieRodSteering", "TieRodSteering - rack, tie rod and steering arm"),
+        ("antiRollBar", "AntiRollBar - bar, two arms and drop links"),
         ("cableSag", "CableSag - hanging cable between two posts"),
         ("rotationMinimizingFrames", "RotationMinimizingFrames - points"),
         ("rotationMinimizingFramesCurve", "RotationMinimizingFrames - curve"),
@@ -723,6 +724,26 @@ class SetupSamples:
         _output(name + "_knuckleOut", root, owner + ".knuckleMatrix", ((0.0, 0.0, 1.5), (2.0, 0.0, 0.0)))
         _output(name + "_tieRodOut", root, owner + ".tieRodMatrix", ((length, 0.0, 0.0),))
         _output(name + "_innerOut", root, owner + ".innerMatrix")
+        return setup, setup.container
+
+    @classmethod
+    def _antiRollBar(cls, name, root):
+        """左右の腕(緑、先の子jointが腕の先)・左右のリンク(緑、先の子jointが腕の先側の端)・棒の途中の5点(緑、子jointが
+        ねじれの向き)。containerの ``leftTravel`` ・ ``rightTravel`` (左右の車輪の上下動)を変えると、リンクが腕の先を
+        押し引きして腕が棒の軸のまわりに回る。左右が同じなら棒は回るだけで、違うと ``twist`` (ねじれ)が出て、
+        ``maxTwist`` を超えた分が ``twistExcess`` に出る。"""
+        from .setups import AntiRollBar
+
+        base = _transform(name + "_base", root, translate=(0, 6, 0))
+        setup = AntiRollBar.create(base, halfWidth=4.0, armY=0.0, armZ=-2.0, mountX=0.0, mountY=-1.5, mountZ=-2.0,
+                                   maxTwist=30.0, count=5, name=name)
+        owner = str(setup.container)
+        for side in ("left", "right"):
+            _output("{}_{}ArmOut".format(name, side), root, "{}.{}ArmMatrix".format(owner, side), ((0.0, 0.0, -2.0),))
+            _output("{}_{}LinkOut".format(name, side), root, "{}.{}LinkMatrix".format(owner, side), ((1.5, 0.0, 0.0),))
+        for index in range(5):
+            _output("{}_bar{}Out".format(name, index), root, "{}.barMatrix[{}]".format(owner, index),
+                    ((0.0, 0.0, -0.6),))
         return setup, setup.container
 
     @classmethod

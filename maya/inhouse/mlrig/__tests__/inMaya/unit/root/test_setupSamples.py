@@ -85,6 +85,7 @@ CHANGES = {
     "irisDiaphragm": (_set(".stop", 2.0), "_blade0Out"),
     "doubleWishbone": (_set(".travel", 1.0), "_knuckleOut"),
     "tieRodSteering": (_set(".rack", 0.5), "_knuckleOut"),
+    "antiRollBar": (_set(".leftTravel", 0.8), "_leftArmOut"),
     "cableSag": (_add(".translateX", -2.0), "_cable4Out"),
     "rotationMinimizingFrames": (_add(".translateY", 2.0), "_frame1Out"),
     "rotationMinimizingFramesCurve": (_moveCv, "_frame3Out"),
@@ -167,6 +168,8 @@ CHANGES = {
 #: (ナックルが2つのボールジョイントをつなぐことは test_doubleWishbone で確認する)。
 #: TieRodSteeringの出力はラックの動きと車輪の上下動から作るナックル・タイロッドで、対応する入力のノードが無いため対象外
 #: (タイロッドの両端の距離が長さと一致することは test_tieRodSteering で確認する)。
+#: AntiRollBarの出力は左右の車輪の上下動から作る腕・リンク・棒で、対応する入力のノードが無いため対象外
+#: (リンクの両端の距離が長さと一致することは test_antiRollBar で確認する)。
 #: BodyProportionの出力は体格調整用の骨そのもの(translate・scaleへ接続)なので対象外(作成直後に骨が
 #: 動かないことは test_setup_body_proportion で確認する)。
 #: ComboWeightの出力はウェイトの値(口のブレンドシェイプのウェイトへ接続)で、対応する入力のノードが無いため
