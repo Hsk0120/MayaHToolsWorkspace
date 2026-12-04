@@ -123,6 +123,7 @@ C++・Bifrostは明示選択する比較検証用バックエンドです。
    double_wishbone
    tie_rod_steering
    anti_roll_bar
+   bell_crank
    chain_net
    cable_sag
    leaf_joints

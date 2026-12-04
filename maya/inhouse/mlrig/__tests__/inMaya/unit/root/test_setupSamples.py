@@ -86,6 +86,7 @@ CHANGES = {
     "doubleWishbone": (_set(".travel", 1.0), "_knuckleOut"),
     "tieRodSteering": (_set(".rack", 0.5), "_knuckleOut"),
     "antiRollBar": (_set(".leftTravel", 0.8), "_leftArmOut"),
+    "bellCrank": (_set(".travel", 0.8), "_crankOut"),
     "cableSag": (_add(".translateX", -2.0), "_cable4Out"),
     "rotationMinimizingFrames": (_add(".translateY", 2.0), "_frame1Out"),
     "rotationMinimizingFramesCurve": (_moveCv, "_frame3Out"),
@@ -170,6 +171,8 @@ CHANGES = {
 #: (タイロッドの両端の距離が長さと一致することは test_tieRodSteering で確認する)。
 #: AntiRollBarの出力は左右の車輪の上下動から作る腕・リンク・棒で、対応する入力のノードが無いため対象外
 #: (リンクの両端の距離が長さと一致することは test_antiRollBar で確認する)。
+#: BellCrankの出力はプッシュロッドの端の上下動から作るクランク・ロッド・ダンパーで、対応する入力のノードが無いため対象外
+#: (ロッドの両端の距離が長さと一致することは test_bellCrank で確認する)。
 #: BodyProportionの出力は体格調整用の骨そのもの(translate・scaleへ接続)なので対象外(作成直後に骨が
 #: 動かないことは test_setup_body_proportion で確認する)。
 #: ComboWeightの出力はウェイトの値(口のブレンドシェイプのウェイトへ接続)で、対応する入力のノードが無いため

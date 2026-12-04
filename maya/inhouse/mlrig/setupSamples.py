@@ -80,6 +80,7 @@ class SetupSamples:
         ("doubleWishbone", "DoubleWishbone - upper arm, lower arm and knuckle"),
         ("tieRodSteering", "TieRodSteering - rack, tie rod and steering arm"),
         ("antiRollBar", "AntiRollBar - bar, two arms and drop links"),
+        ("bellCrank", "BellCrank - pushrod, rocker and damper"),
         ("cableSag", "CableSag - hanging cable between two posts"),
         ("rotationMinimizingFrames", "RotationMinimizingFrames - points"),
         ("rotationMinimizingFramesCurve", "RotationMinimizingFrames - curve"),
@@ -744,6 +745,23 @@ class SetupSamples:
         for index in range(5):
             _output("{}_bar{}Out".format(name, index), root, "{}.barMatrix[{}]".format(owner, index),
                     ((0.0, 0.0, -0.6),))
+        return setup, setup.container
+
+    @classmethod
+    def _bellCrank(cls, name, root):
+        """クランク(緑、子jointが2本の腕の先)・プッシュロッド(緑、子jointが腕の先側の端)・ダンパー(緑、子jointが
+        基準の長さの位置)。containerの ``travel`` (プッシュロッドの端の上下動)を変えると、ロッドがクランクを回し、
+        もう一方の腕がダンパーを縮める( ``compression`` )。 ``maxCompression`` ・ ``maxExtension`` を超えた分が
+        ``compressionExcess`` に出て、 ``motionRatio`` に縮みと上下動の比が出る。"""
+        from .setups import BellCrank
+
+        base = _transform(name + "_base", root, translate=(0, 6, 0))
+        setup = BellCrank.create(base, inX=2.0, inY=0.0, outX=0.0, outY=2.0, rodX=3.0, rodY=-4.0, damperX=-4.0,
+                                 damperY=2.0, maxCompression=1.0, maxExtension=1.0, name=name)
+        owner = str(setup.container)
+        _output(name + "_crankOut", root, owner + ".crankMatrix", ((2.0, 0.0, 0.0), (0.0, 2.0, 0.0)))
+        _output(name + "_rodOut", root, owner + ".rodMatrix", ((math.hypot(1.0, 4.0), 0.0, 0.0),))
+        _output(name + "_damperOut", root, owner + ".damperMatrix", ((4.0, 0.0, 0.0),))
         return setup, setup.container
 
     @classmethod

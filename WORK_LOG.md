@@ -202,6 +202,8 @@ Claude Code / ChatGPT Codex / GitHub Copilot を並行して使う際の作業�
 - [x] 拡張の先行import: 初期化中のパッケージを未対応として確定しない。mlib_bifrostを先にimportするとMLIB_EXTENSION_API未定義の段階でskippedになることをMaya2027で再現。初期化完了後の登録経路とimport順のテストを追加する。宣言の順序変更だけでなく再入・二重importも防ぐ。
 
 ## 完了履歴
+- Claude Code (2026-12-05): mlrig夜間: BellCrank(プッシュロッドとベルクランク)を追加。プッシュロッドのサスペンション側の端の上下動 travel から、ロッドに押されて支点のまわりに回るクランクの角度(crankAngle)、もう一方の腕につながるダンパーの長さ(damperLength)と縮み(compression)、maxCompression・maxExtension を超えた compressionExcess、ロッドが届かない・余るときの rodExcess、縮みと上下動の比(motionRatio。長さ一定の条件の微分から閉じた式で求める)、クランク・2本の腕の先・ロッド・ダンパーの行列を求める。標準ノードのみ。setups/bellCrank.py・テスト13件・docs/bell_crank.rst・サンプル・tools/demo_bell_crank.py。Maya 2027 の隔離mayapyで test_bellCrank 13件OK、setups 916件OK、standard 79件OK、Sphinx -W 成功。検証動画は396フレーム合格。コミット・プッシュ(このコミット)。
+
 - Claude Code (2026-12-04): mlrig夜間: AntiRollBar(スタビライザー)を追加。左右の車輪の上下動 leftTravel・rightTravel から、リンクに押し引きされて棒の軸のまわりに回る左右の腕の角度(leftAngle・rightAngle)、棒のねじれ(twist = 左 - 右)と中央の角度(barAngle)、maxTwist を超えた twistExcess、リンクが届かない・余るときの leftExcess・rightExcess、腕・腕の先・リンク・棒の途中(ねじれを線形に配る barMatrix)の行列を求める。標準ノードのみ。setups/antiRollBar.py・テスト12件・docs/anti_roll_bar.rst・サンプル・tools/demo_anti_roll_bar.py。Maya 2027 の隔離mayapyで test_antiRollBar 12件OK、setups 903件OK、standard 79件OK、Sphinx -W 成功。検証動画は516フレーム合格。コミット・プッシュ(このコミット)。
 
 - Claude Code (2026-12-03): ユーザー指定で、mGear・MetaHumanのシーンを.maで保存して特殊なアトリビュートを洗い出し、mlibで4つ直した: dagPose.worldMatrixの書き込み(名前でなくwritableで判定)、meshの頂点(vrts)の読み取り(子では0になるので親をcmdsで読む)、nurbsCurveのデータの値のクラス `NurbsCurveData`・`NurbsCurvePlug`(コンポーネントタグも保持)、cmdsでも読めないデータ型を日本語のNotImplementedErrorに。経緯は `docs/mlib-api-design.md`。

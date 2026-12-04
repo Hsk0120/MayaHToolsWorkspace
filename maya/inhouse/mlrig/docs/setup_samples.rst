@@ -131,6 +131,9 @@
    * - AntiRollBar - bar, two arms and drop links
      - container
      - containerの ``leftTravel`` ・ ``rightTravel`` (左右の車輪の上下動)を変えると、リンク(緑)が腕の先を押し引きして、腕(緑)が棒の軸のまわりに回る。左右が同じなら棒の5点(緑)はそろって回り、違うと右から左へ少しずつねじれる( ``twist`` )。 ``maxTwist`` (既定30度)を超えた分が ``twistExcess`` に出る。
+   * - BellCrank - pushrod, rocker and damper
+     - container
+     - containerの ``travel`` (プッシュロッドの端の上下動)を変えると、プッシュロッド(緑)がクランク(緑)を支点のまわりに回し( ``crankAngle`` )、もう一方の腕がダンパー(緑)を縮める( ``compression`` )。 ``maxCompression`` ・ ``maxExtension`` (既定1)を超えた分が ``compressionExcess`` に出て、 ``motionRatio`` に縮みと上下動の比が出る。
    * - CableSag - hanging cable between two posts
      - 右の留め具のlocator
      - ``translateX`` で左へ近づけるほど、2本の柱の間のケーブルの9点(緑)が深く垂れ、containerの ``length`` (既定9.6)以上離すと一直線に張る。
